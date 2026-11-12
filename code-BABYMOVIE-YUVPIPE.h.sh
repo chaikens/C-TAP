@@ -62,9 +62,13 @@ ${time_cmd_prefix} ${SOFTWARE_DIR}/BabyFilter --phase-1b-file ${phase1b_out} --o
 
 
 #echo BEFORE STARTING STAGE 3 OF YUVPIPE BABYMAKER, A TIMED CALL TO FFMPEG
-#stty -g
+stty -g
 #Stage 3
 ${time_cmd_prefix} ffmpeg -hide_banner -y -s $imgdim -r 60 -i $pipe_yuv_from_filter  ${RESULTS_DIR}/${generic_baby_movie_name} &>>${RESULTS_DIR}/ffmpeg.log
+
+stty -g
+tset
+stty -g
 
 #eval ffmpeg -hide_banner -y -s $imgdim -r 60 -i $pipe_yuv_from_filter  -crf 25 "${RESULTS_DIR}/${generic_baby_movie_name}" &>>${RESULTS_DIR}/ffmpeg.log
 
@@ -75,8 +79,6 @@ ${time_cmd_prefix} ffmpeg -hide_banner -y -s $imgdim -r 60 -i $pipe_yuv_from_fil
 #                                   dont need................|--------------|
 
 #echo AFTER STAGE 3 WE HAVE WEIRDNESS
-#stty -g
-
 #
 # Here's a story of weirdness.
 # In ALL cases, when the -crf 25 option is in the above ffmpeg baby movie making cmd, the
@@ -130,5 +132,3 @@ rm -f ${pipe_yuv_to_filter} ${pipe_yuv_from_filter}
 echo "TIME: Baby pipeline runtime was " $(numdif $(uptimenow) $sttime) " sec." >> ${LOG}
 echo "Baby making pipeline finished, " $(numdif $(uptimenow) $sttime) " sec." 
 
-echo YUVPIPE ending
-stty -g

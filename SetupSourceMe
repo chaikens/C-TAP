@@ -43,3 +43,19 @@ then
 	sudo src/ezcores.sh
 	emacs -title "C-TAP DEVELOPMENT AND TESTING" -g 100x50 $(pwd) &
 fi
+
+#
+# lastn RESULTS-jobname/MovieName
+# prints the last (greatest) run number
+#
+function lastn()
+{
+	if [ -z ${1} ]
+	then
+		echo Must have arg: lastn RESULTS-jobname/MovieName prints the last i.e. greatest run number
+		return 0
+	else
+		ls ${1}.log.* | sed s=${1}.log.== | sort -n | tail -n 1
+	fi
+}
+

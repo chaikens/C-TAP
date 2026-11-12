@@ -1,12 +1,25 @@
 #!/usr/bin/bash
-#FOR STANDARD USAGE, EDIT ONLY      #
-#THE FILE-NAME OF THIS SCRIPT       #
-#AND CODE OUTSIDE BOXES LIKE THIS.  #
-#THE FILE-NAME SHOULD HAVE THE FORM #
-#  C-TAP-<jobname>.sh               #
-source code-HELPERS-DEFAULTS.h.sh   #
-echo STEP: Do and check settings.   #
-#####################################
+#####################################################################
+# To eventually support modified redos commanded in the RESULTS dir,#
+# please code your full pathname to the C-TAP dir here.             #
+# DO NOT encode $(pwd) instead because this script will             #
+# be copied to the RESULTS dir.                                     #
+# This feature is not working yet                                   #
+#####################################################################
+LITERAL_CTAP_SW_PATHNAME=/data/GIT/C-TAP
+##############################
+cd $LITERAL_CTAP_SW_PATHNAME #
+#########################################
+#FOR STANDARD USAGE, EDIT ONLY          #
+#THE FILE-NAME OF THIS SCRIPT           #
+#AND CODE OUTSIDE BOXES LIKE THIS.      #
+#THE FILE-NAME SHOULD HAVE THE FORM     #
+#  C-TAP-<jobname>.sh                   #
+source code-HELPERS-DEFAULTS.h.sh       #
+echo Results will be in $RESULTS_DIR    #
+echo STEP: Do and check settings.       #
+# You can modify RESULTS_DIR            #
+#########################################
 
 #When you had a good run numbered N, you could just
 #redo Phase1b and babymovie making by setting this:
@@ -23,10 +36,27 @@ echo STEP: Do and check settings.   #
 #
 OPT_BIG_FAST_DIR="/media/seth/CTAP"
 
+#we may need this to store lots of big bitmaps
+FAST_FILESYS_DIR_IF_USED="/media/seth/CTAP"
+
 PHASE_1a=F1a.orig #keep for devel
 
 ARCHITECTURE="pipeline"  #keep for devel
-#"framefile" #vs #pipeline
+
+if [ $ARCHITECTURE = "pipeline" ] #keep for devel
+then
+    PIPE_CAPTURE_BMPS=no
+    if [ ${PIPE_CAPTURE_BMPS}xx = yesxx ]
+    then
+	BITMAPS_DIR_NAME="bitmaps-${JOBNAME}" 
+	BITMAPS_PARENT_DIR=$FAST_FILESYS_DIR_IF_USED/bmdir 
+	BITMAPS_DIR="${BITMAPS_PARENT_DIR}/${BITMAPS_DIR_NAME}"
+    fi
+else
+    echo This top level script is for pipeline architcture, but ARCHITECTURE was not set for that.
+fi
+
+
 
 ###########END OF users' system configuration settings###
 source code-SYSCONFIG.h.sh                              #
@@ -59,11 +89,21 @@ source code-MOVIES.h.sh         #
 
 #Don't use default CamSett.txt file
 #OPT_CamSett="--CamSett-file $(pwd)/CamSett.txt"
+
+# We found that when going from half to full resolution,
+# multiplying biggestPix (67) by 4 restored comparative results.
+# It's the maximum number of pixel extreme diffs for which
+# one Phase1b condition is necessary.  300 used below doesn't hurt.
+#
+# CROP_XF= 858 because this is just below the bottom of our exclusion zone.
+#
+#Warning: For now, the ORDER of settings below must be respected.
+#(The current code pays no attention to the names!)
 cat > tempCamSett.txt <<EOF
 smallestThr= 0
 biggestThr= 256
 smallestPix= 0
-biggestPix= 300
+biggestPix= 67
 SkewGaussAmpl= 0.633
 SkewGaussXi= 1.97
 SkewGaussOmega= 1.89
@@ -79,10 +119,16 @@ CROP_XI= 0
 CROP_XF= 858
 CROP_YI= 0
 CROP_YF= 1919
-mainThreshold= 14
+mainThreshold= 1
 EOF
 
+PHASE_1b_LEVEL=0.5
+PHASE_1b_LEVEL_REDO=0.98
+
 OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
+
+#The FLIR Algorithm sometimes requires the frame sequence to be decimated.
+#So, frame times get lost when extracted!
 
 # Information about FFMPEG_EXTRACT_FILTER
 # Basically, we usually preprocess the input movies, using the scripts in the PP dir
@@ -108,6 +154,11 @@ OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
 #     skip preprocessing.  So then, we encode the frame numbering and decimation, etc.,
 #     in the filter we use:
 #
+# The numbers 140, 80, 60 are good for 3840x2160 input movies, which is all we used so far.
+# (The scaling for half-resolution is done afterward.)
+#
+#For HALF FRAME with DECIMATION extraction by ffmpeg
+#Also, the 2nd filter setpts is set presentation timestamps
 FFMPEG_EXTRACT_FILTER='-filter:v drawtext=fontfile=arial.ttf:text=%{n}:x=(w-tw)-140:y=(2*lh)-80:fontcolor=white:box=1:boxcolor=0x00000099:fontsize=60,scale=trunc(iw/4)*2:trunc(ih/4)*2,decimate=cycle=5,setpts=N/100/TB -vsync vfr'
 # Full (Resolution) setting above differs from Half only in that full omits the filter
 # scale=trunc(iw/4)*2:trunc(ih/4)*2
@@ -118,6 +169,18 @@ FFMPEG_EXTRACT_FILTER='-filter:v drawtext=fontfile=arial.ttf:text=%{n}:x=(w-tw)-
 # Eventually we may want to use -filter_complex
 # setpts is set presentation timestamps
 
+#for HALF-RESOLUTION with DECIMATION extraction.
+#FFMPEG_EXTRACT_FILTER="-vf scale=trunc(iw/4)*2:trunc(ih/4)*2,decimate,setpts=N/100/TB" 
+
+#See code-ANALYSIS.h.sh for the ffmpeg commands using this (or these) above
+# single output options.
+
+#For FULL FRAME with DECIMATION extraction by ffmpeg
+#Also, the 2nd filter setpts is set presentation timestamps
+
+#for HALF-RESOLUTION, ditto (simply add the scale filter)
+#FFMPEG_EXTRACT_FILTER="-vf scale=trunc(iw/4)*2:trunc(ih/4)*2,decimate,setpts=N/100/TB" 
+
 # THIS DroneShort1.mov ONLY: In the Phase1a C++ program, we wrote an exclusion
 # zone function for DroneShort1, and also named a camera for it.
 #for the DroneShort1.mov only, both pipeline and framebmp arch,
@@ -127,22 +190,28 @@ FFMPEG_EXTRACT_FILTER='-filter:v drawtext=fontfile=arial.ttf:text=%{n}:x=(w-tw)-
 
 # These are used for both pipeline and frame .bmp architectures.
 
-#for HALF FRAME, (DECIMATED) extraction.
+#for FULL FRAME resolution, DECIMATED/pts extraction: 
 
-MOVIE_TO_FRAME_DIV=2 #used by the pipe architecture, but not yet here.
+#Todo automate away this:
+MOVIE_TO_FRAME_DIV=2 #for Half resolution
 
-MOVIE_SCALE=2    #the original or preprocessed movie		      
-PIXPROC_SCALE=1  #FLIR processing and baby movie		      
-USER_SCALE=1     #Position, size, crops in CamSett and exclusion zones
+#These should vary with resolution
+MOVIE_SCALE=2   #the original or preprocessed movie		      
+PIXPROC_SCALE=1 #FLIR processing and baby movie		      
+USER_SCALE=1    #Position, size, crops in CamSett and exclusion zones
 
 OTHER_OPTIONS=" --camera-index 1"
 
 #on the other hand, For FULL FRAME, (DECIMATED) RESOLUTION
 #     MOVIE_TO_FRAME_DIV=1  #used by pipe arch, but not yet here.
-#     MOVIE_SCALE_OPTION="--movie-scale 2"
-#     PIXPROC_SCALE_OPTION="--pixproc-scale 1"
-#     USER_SCALE_OPTION="--user-scale 1"
+#     MOVIE_SCALE=2
+#     PIXPROC_SCALE=1
+#     USER_SCALE=1
 #     OTHER_OPTIONS="--no-crop --camera-index 1"
+
+#In the Phase1a C++ program, we wrote
+#an exclusion zone function for DroneShort1,
+#and also named a camera for it.
 
 ##### Explain your run into the log at top and for each movie###
 

@@ -1,5 +1,11 @@
 #echo SOURCED: code-HELPERS-DEFAULTS.h.sh
 set -u #NOW, expanding undefined shell variables will give an error like in decent languages!
+
+#help diagnose ffmpeg? changing termios
+stty -g
+tset
+stty -g
+
 source code-HELPERS.h.sh
 start_dir=$(pwd)
 
@@ -132,6 +138,13 @@ KEEP_BABY_BMPS=no
 #do not delete an extracted bitmap after making the image with circle from it.
 #Set to yes for when you need to reuse the extracted bitmaps
 KEEP_FIRST_BMPS=no
+
+#DOC: When using the pipeline, for visualization and analysis, we may save as files
+# the .bmp images our pipeline converted from the stream of yuvs extracted by ffmpeg.
+# Set this to yes if so.  Yuvs for making the baby movie will still be extracted again.
+# Use framefile architecture if you want to use them for the baby movie.
+PIPE_CAPTURE_BMPS=no
+
 
 #DOC: PHASE1A_OTHER_OPTIONS
 #Other and future uses will not use this, it's referred in the Phase1a command.
