@@ -9,22 +9,22 @@
 LITERAL_CTAP_SW_PATHNAME=/data/GIT/C-TAP
 ##############################
 cd $LITERAL_CTAP_SW_PATHNAME #
-########################################
-#FOR STANDARD USAGE, EDIT ONLY         #
-#THE FILE-NAME OF THIS SCRIPT          #
-#AND CODE OUTSIDE BOXES LIKE THIS.     #
-#THE FILE-NAME SHOULD HAVE THE FORM    #
-#  C-TAP-<jobname>.sh                  #
-source code-HELPERS-DEFAULTS.h.sh      #
-echo Results will be in $RESULTS_DIR   #
-echo STEP: Do and check settings.      #
-# You can modify RESULTS_DIR           #
-########################################
+#########################################
+#FOR STANDARD USAGE, EDIT ONLY          #
+#THE FILE-NAME OF THIS SCRIPT           #
+#AND CODE OUTSIDE BOXES LIKE THIS.      #
+#THE FILE-NAME SHOULD HAVE THE FORM     #
+#  C-TAP-<jobname>.sh                   #
+source code-HELPERS-DEFAULTS.h.sh       #
+echo Results will be in $RESULTS_DIR    #
+echo STEP: Do and check settings.       #
+# You can modify RESULTS_DIR            #
+#########################################
 
 #When you had a good run numbered N, you could just
 #redo Phase1b and babymovie making by setting this:
 #
-#USE_OLD_PHASE_1a_RESULT_N=2
+#USE_OLD_PHASE_1a_RESULT_N=1
 
 #You could use this feature to experiment with the CamSett
 #parameters, conveniently set in this script below, that
@@ -57,10 +57,9 @@ else
 fi
 
 
-
-###########END OF users' system configuration settings###
-source code-SYSCONFIG.h.sh                              #
-#########################################################
+###########END OF YOUR-SYSCONF###
+source code-SYSCONFIG.h.sh      #
+#################################
 
 ###################################################
 # Please configure here which movie(s) to process #
@@ -186,7 +185,10 @@ OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
 #for the DroneShort1.mov only, both pipeline and framebmp arch,
 #(1) --camera-index 1 selects the exclusion zone to hide the data/time display.
 #    We hard coded this and camera name DroneShort1.
-#(2) CROP half-way down, 1080/2 to eliminate the trees. (more than original Camsett)
+# --camera-index 2 selects the exclusion zone to hide the data/time display AND
+#    the trees.
+#(2) CROP just below the bottom of the non-excluded region, for efficiency sake.
+
 
 # These are used for both pipeline and frame .bmp architectures.
 
@@ -200,14 +202,14 @@ MOVIE_SCALE=2   #the original or preprocessed movie
 PIXPROC_SCALE=2	#FLIR processing and baby movie		      
 USER_SCALE=1	#Position, size, crops in CamSett and exclusion zones
 
-OTHER_OPTIONS=" --camera-index 1"
+OTHER_OPTIONS=" --camera-index 2"
 
 #on the other hand, for HALF FRAME, (DECIMATED) extraction.
 #    MOVIE_TO_FRAME_DIV=2 #used by the pipe architecture, but not yet here.
 #    MOVIE_SCALE_OPTION="--movie-scale 1"
 #    PIXPROC_SCALE_OPTION="--pixproc-scale 1"
 #    USER_SCALE_OPTION="--user-scale 1"
-#    OTHER_OPTIONS="--camera-index 1"
+#    OTHER_OPTIONS="--camera-index 2"
 
 #In the Phase1a C++ program, we wrote
 #an exclusion zone function for DroneShort1,

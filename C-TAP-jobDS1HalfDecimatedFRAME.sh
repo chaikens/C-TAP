@@ -185,7 +185,9 @@ OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
 #for the DroneShort1.mov only, both pipeline and framebmp arch,
 #(1) --camera-index 1 selects the exclusion zone to hide the data/time display.
 #    We hard coded this and camera name DroneShort1.
-#(2) CROP half-way down, 1080/2 to eliminate the trees. (more than original Camsett)
+#    --camera-indes 2 selects the exclusion zone to hide the data/time display and
+#    a region containing the tree line.
+
 
 # These are used for both pipeline and frame .bmp architectures.
 
@@ -199,7 +201,7 @@ MOVIE_SCALE=2   #the original or preprocessed movie
 PIXPROC_SCALE=1 #FLIR processing and baby movie	
 USER_SCALE=1    #Position, size, crops in CamSett and exclusion zones
 
-OTHER_OPTIONS=" --camera-index 1"
+OTHER_OPTIONS=" --camera-index 2"
 
 #for HALF FRAME, (DECIMATED) extraction.
 # COMMENTED OUT
@@ -207,7 +209,7 @@ OTHER_OPTIONS=" --camera-index 1"
 #    MOVIE_SCALE=1
 #    PIXPROC_SCALE=1
 #    USER_SCALE=1
-#    OTHER_OPTIONS="--no-crop --camera-index 1"
+#    OTHER_OPTIONS="--no-crop --camera-index 2"
 
 #In the Phase1a C++ program, we wrote
 #an exclusion zone function for DroneShort1,

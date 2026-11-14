@@ -24,7 +24,7 @@ echo STEP: Do and check settings.       #
 #When you had a good run numbered N, you could just
 #redo Phase1b and babymovie making by setting this:
 #
-#USE_OLD_PHASE_1a_RESULT_N=10
+#USE_OLD_PHASE_1a_RESULT_N=1
 
 #You could use this feature to experiment with the CamSett
 #parameters, conveniently set in this script below, that
@@ -158,7 +158,7 @@ OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
 #
 #For FULL FRAME with DECIMATION extraction by ffmpeg
 #Also, the 2nd filter setpts is set presentation timestamps
- FFMPEG_EXTRACT_FILTER="-vf  drawtext=fontfile=arial.ttf:text=%{n}:x=(w-tw)-140:y=(2*lh)-80:fontcolor=white:box=1:boxcolor=0x00000099:fontsize=60,decimate,setpts=N/100/TB -vsync vfr"
+ FFMPEG_EXTRACT_FILTER="-filter:v  drawtext=fontfile=arial.ttf:text=%{n}:x=(w-tw)-140:y=(2*lh)-80:fontcolor=white:box=1:boxcolor=0x00000099:fontsize=60,decimate=cycle=5,setpts=N/100/TB -vsync vfr"
 # Full (Resolution) setting above differs from Half only in that full omits the filter
 # scale=trunc(iw/4)*2:trunc(ih/4)*2
 
@@ -185,7 +185,11 @@ OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
 #for the DroneShort1.mov only, both pipeline and framebmp arch,
 #(1) --camera-index 1 selects the exclusion zone to hide the data/time display.
 #    We hard coded this and camera name DroneShort1.
-#(2) CROP half-way down, 1080/2 to eliminate the trees. (more than original Camsett)
+# --camera-index 2 selects the exclusion zone to hide the data/time display AND
+#    the trees.
+#(2) CROP just below the bottom of the non-excluded region, for efficiency sake.
+
+# These are used for both pipeline and frame .bmp architectures.
 
 #for FULL FRAME resolution, DECIMATED/pts extraction: 
 
@@ -197,7 +201,7 @@ MOVIE_SCALE=2   #the original or preprocessed movie
 PIXPROC_SCALE=2 #FLIR processing and baby movie	
 USER_SCALE=1    #Position, size, crops in CamSett and exclusion zones
 
-OTHER_OPTIONS=" --camera-index 1"
+OTHER_OPTIONS=" --camera-index 2"
 
 #for HALF FRAME, (DECIMATED) extraction.
 # COMMENTED OUT
@@ -205,7 +209,7 @@ OTHER_OPTIONS=" --camera-index 1"
 #    MOVIE_SCALE=1
 #    PIXPROC_SCALE=1
 #    USER_SCALE=1
-#    OTHER_OPTIONS="--no-crop --camera-index 1"
+#    OTHER_OPTIONS="--no-crop --camera-index 2"
 
 #In the Phase1a C++ program, we wrote
 #an exclusion zone function for DroneShort1,
