@@ -24,7 +24,7 @@ echo STEP: Do and check settings.       #
 #When you had a good run numbered N, you could just
 #redo Phase1b and babymovie making by setting this:
 #
-#USE_OLD_PHASE_1a_RESULT_N=2
+#USE_OLD_PHASE_1a_RESULT_N=1
 
 #You could use this feature to experiment with the CamSett
 #parameters, conveniently set in this script below, that
@@ -55,8 +55,6 @@ then
 else
     echo This top level script is for pipeline architcture, but ARCHITECTURE was not set for that.
 fi
-
-
 
 ###########END OF users' system configuration settings###
 source code-SYSCONFIG.h.sh                              #
@@ -159,7 +157,18 @@ OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
 #
 #For HALF FRAME with DECIMATION extraction by ffmpeg
 #Also, the 2nd filter setpts is set presentation timestamps
-FFMPEG_EXTRACT_FILTER='-filter:v drawtext=fontfile=arial.ttf:text=%{n}:x=(w-tw)-140:y=(2*lh)-80:fontcolor=white:box=1:boxcolor=0x00000099:fontsize=60,scale=trunc(iw/4)*2:trunc(ih/4)*2,decimate=cycle=5,setpts=N/100/TB -vsync vfr'
+#FFMPEG_EXTRACT_FILTER='-report -filter:v drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf:text=%{n}:x=(w-tw)-140:y=(2*lh)-80:fontcolor=white:box=1:boxcolor=0x00000099:fontsize=60,scale=trunc(iw/4)*2:trunc(ih/4)*2,decimate=cycle=5,setpts=N/100/TB -fps_mode vfr'
+
+#
+# We found that in ffmpeg versions 8 and 9, -fps_mode vfr must be used, and in
+# the Ubuntu 22's ffmpeg, version 4, it must be -vsync vfr
+#
+
+#
+# With ffmpeg version 9, prebuilt installation, font selection by simple
+# family name fails.  So we found it necessary to specify the full pathname.
+#
+FFMPEG_EXTRACT_FILTER=' -filter:v drawtext=fontfile=/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf:text=%{n}:x=(w-tw)-140:y=(2*lh)-130:fontcolor=white:box=1:boxcolor=0x00000099:fontsize=60,scale=trunc(iw/4)*2:trunc(ih/4)*2,decimate=cycle=5,setpts=N/100/TB'$SET_VFR_OPTION
 # Full (Resolution) setting above differs from Half only in that full omits the filter
 # scale=trunc(iw/4)*2:trunc(ih/4)*2
 

@@ -32,6 +32,25 @@ fi
 # defaults
 #
 
+#DOC: If you want varible frame rate filtering, please use
+# $SET_VFR_OPTION in ffmpeg extract commands because the correct ffmpeg
+# option varies with ffmpeg's verision!
+
+if ffmpeg -hide_banner -help long | grep fps_mode > /dev/null  #don't bother users
+then
+    SET_VFR_OPTION=' -fps_mode vfr'
+else
+    if ffmpeg -hide_banner -help long | grep vsync > /dev/null 
+    then
+	SET_VFR_OPTION=' -vsync vfr'
+    else
+	echo WARNING: failed to determine via ffmpeg -help long whether your version should
+	echo WARNING: use -fps_mode vfr or -vsync vfr to enable variable frame rate output
+	echo WARNING: from the first filtering of your movie.
+	echo WARNING: We did SET_VFR_OPTION=\"\"
+    fi
+fi
+
 
 
 #Specify relative scaling between:
