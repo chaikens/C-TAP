@@ -36,6 +36,14 @@ fi
 # $SET_VFR_OPTION in ffmpeg extract commands because the correct ffmpeg
 # option varies with ffmpeg's verision!
 
+#DOC: SET_VFR_OPTION
+#Give ffmpeg option $SET_VFR_OPTION after extraction filter if variable frame rate is wanted.
+#
+#
+# We found that in ffmpeg versions 8 and 9, -fps_mode vfr must be used, and in
+# the Ubuntu 22's ffmpeg, version 4, it must be -vsync vfr
+#
+
 if ffmpeg -hide_banner -help long | grep fps_mode > /dev/null  #don't bother users
 then
     SET_VFR_OPTION=' -fps_mode vfr'
@@ -51,26 +59,50 @@ else
     fi
 fi
 
+#DOC: FRAME_NUM_FONT
+#
+# With ffmpeg version 9, prebuilt installation, font selection by simple
+# family name fails.  So we found it necessary to specify the full pathname.
+# You may have to overide this in your system.
+#
+FRAME_NUM_FONT_FILE="/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"
+#
+# It may be necessary to replace
+#                        font=ariel.ttf
+# with                   fontfile=$FRAME_NUM_FONT_FILE
+# if you ffmpeg was not built with --enable-libfontconfig --enable-libfreetype
+#
 
 
+#DOC: DRAW_FRAME_NUM_FILTER
+#  use $DRAW_FRAME_NUM_FILTER for the first filter in your C-TAP-<jobname>.sh
+#  setting of FFMPEG_EXTRACT_FILTER
+#
+#  pixel lengths below would vary with the resolution of the input movies
+#  see ffmpeg-filters drawtext documentation
+#DRAW_FRAME_NUM_FILTER="drawtext=fontfile=$FRAME_NUM_FONT:text=%{n}:x=(w-tw)-140:y=(2*lh)-130:fontcolor=white:box=1:boxcolor=0x00000099:fontsize=60"
+
+DRAW_FRAME_NUM_FILTER="drawtext=font=ariel.ttf:text=%{n}:x=(w-tw)-140:y=(2*lh)-130:fontcolor=white:box=1:boxcolor=0x00000099:fontsize=60"
+
+#DOC: MOVIE_, PIXPROC_, USER_
+# You will likely need to override these depending on original resolution,
+# resolution down-scaling, and specifying crop parameters and exclusion zones.
 #Specify relative scaling between:
 MOVIE_SCALE=1    #the original or preprocessed movie
 PIXPROC_SCALE=1  #FLIR processing and baby movie
 USER_SCALE=1     #Position, size, crops in CamSett and exclusion zones
-
-
 
 #DOC: NEW_BABY_DEVEL
 # for now, new means the baby movie frames are selected by a filter
 # on the output of a 2nd run of ffmpeg that writes yuv frames to a pipe.
 # When set to no, bitmaps must have been extracted and they are used
 # to make the baby movie
+#NEW_BABY_DEVEL=yes
 
 #For current releases, the 1a pipeline arch will be mandatory, so
 #babymovie making will be mandatory also.  Hence we don't use this
 #variable for decision making
 ARCHITECTURE=pipeline
-#NEW_BABY_DEVEL=yes
 
 #DOC: TRY_CONVERT_picbmp_TO_picbmpsee code-BABYMOVIE-BMP.h.sh
 # variations for performance improving development
