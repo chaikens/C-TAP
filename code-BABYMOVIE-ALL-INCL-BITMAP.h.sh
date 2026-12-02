@@ -19,16 +19,6 @@
 sky_limit=800  
 BABY_MOVIE_CIRCLE_RAD_DIV=100; 
 
-#if KEEP_BABY_BMPS=yes, new a picDDDDDD.bmp file is made
-#by putting a circle into the corresponding thumbDDDDDD.bmp file.
-#if no, thumbDDDDDD.bmp is renamed picDDDDDD.bmp and imagemagic
-#is commanded use that same filename for input and output.
-#So, when KEEP_BABY_BMPS=no (for production), the filenames
-# thumbDDDDDD.bmp are in sequence replaced by picDDDDDD.bmp
-#So, when this is disrupted, some (later) thumbDDDDDD.bmps
-# are retained and there appear other picDDDDDD.bmps from earlier.
-
-
 #keep in case we ever use saved .bmp architecture again
 #we have found that when the .bmp storage filesystem is large and fast enough,
 # that is, internal SSD, mutexing the pipeline version uses overall slightly MORE time.
@@ -72,6 +62,21 @@ then
 
     #END OF YUVPIPE case
 else
+
+    #if KEEP_THUMB_BMPS=yes, new a picDDDDDD.bmp file is made
+    #by putting a circle into the corresponding thumbDDDDDD.bmp file.
+    #if no, and RENAME_THUMB_TO_PIC_TO_DRAW_CIRCLE is yes
+    #thumbDDDDDD.bmp is renamed picDDDDDD.bmp and imagemagic
+    #is commanded use that same filename for input and output.
+    #So, for production, when
+    #KEEP_THUMB_BMPS=no, KEEP_PIC_BMPS=no and RENAME_THUMB_TO_PIC_TO_DRAW_CIRCLE=yes
+    #the filenames
+    # thumbDDDDDD.bmp are in sequence replaced by picDDDDDD.bmp
+    #So, when this is disrupted, some (later) thumbDDDDDD.bmps
+    # are retained and there appear other picDDDDDD.bmps from earlier.
+
+
+    
     #BMP arch case, legacy maybe
     pushd $BITMAPS_DIR > /dev/null
     rm -f pic*.bmp #before we only delete images used to make the previous "baby movie"
@@ -144,21 +149,23 @@ do
 	#Try, instead of renaming so convert uses the same filename for in and out,
 	#input from thumb.., output to pic..., and deleted thumb after convert call
 	#We'll see if there is less thrashing
-	#if [ ${KEEP_BABY_BMPS}XXX != yesXXX ]
-	#then
-	#
-	#   see below
-	#
-	#fi
+
+
+	if [[ ${RENAME_THUMB_TO_PIC_TO_DRAW_CIRCLE} = yes && ${KEEP_THUMB_BMPS} = yes ]]
+	then
+	    echo
+	    echo WARN: yes=RENAME_THUMB_TO_PIC_TO_DRAW_CIRCLE && KEEP_THUMB_BMPS.
+	    echo WARN: Both yes=RENAME_THUMB_TO_PIC_TO_DRAW_CIRCLE && KEEP_THUMB_BMPS. >>${LOG}
+	    echo Will keep and not rename them; such storage savings wont happen.
+	    echo
+	fi
 	
-	if [ ${TRY_CONVERT_picbmp_TO_picbmp}xyz = yesxyz ]
+	if [[ ${RENAME_THUMB_TO_PIC_TO_DRAW_CIRCLE} = yes && ${KEEP_THUMB_BMPS} = no ]]
 	then
 	    mv  ${inbmpPaName} ${outbmpPaName}
 	    #This renames frameNNNNNN.bmp to picNNNNNN.bmp
 	    inbmpPaName=${outbmpPaName}
-	    #And this gives Imagemagick/convert picNNNNN.bmp
-	    #for both input and output,
-	    #so when drawing circles, it seems to replace the contents.
+	    #And imagemagick/convert will both read and write picNNNNN.bmp
 	fi
 
 
@@ -191,7 +198,7 @@ do
 	#Don't bother saving nohow since it differs little from outbmpPaName img
 	if [ ${inbmpPaName} != ${outbmpPaName} ]
 	   then
-	       if [ ${KEEP_FIRST_BMPS}xxx = noxxx ]
+	       if [[ ${KEEP_THUMB_BMPS} = no ]]
 	   #whoops! when we TRY_CONVERT_picbmp_TO_picbmp, cheap direct problem sol'n if code.
 	       then
 		   rm ${inbmpPaName}
@@ -232,9 +239,9 @@ do
     make_baby_cmd="ffmpeg -hide_banner -y -threads 0 -r 60 -f image2 -pattern_type glob -i 'pic*.bmp' -vcodec libx264 -crf 25 -pix_fmt yuv420p "${RESULTS_DIR}/${generic_baby_movie_name}" &>> ${RESULTS_DIR}/ffmpeg.log"
     (echo ; echo -n "cd "; pwd; echo ${make_baby_cmd}; echo ) | cat >> ${COMMAND_ARCHIVE_PATHNAME}
 
-    stty -g
+    $STTY_G
     tset
-    stty -g
+    $STTY_G
     
     if [ -${xterm_ffmpeg_pid}x = "x" ]
     then
@@ -246,11 +253,20 @@ do
 
     eval ${time_cmd_prefix} ${make_baby_cmd}
     
-    if [ ${KEEP_BABY_BMPS}poo != yespoo ]
+    if [[ ${KEEP_THUMB_BMPS} != yes ]]
     then
-	echo "INFO: bitmap dir " $(pwd) " df before clearing:" >> $LOG
+	echo "INFO: bitmap dir " $(pwd) " df before clearing thumbN.bmps:" >> $LOG
 	df . >> $LOG
-	rm *.bmp
+	rm thumb*.bmp 2> /dev/null
+	echo "INFO: After:"
+	df . >> $LOG
+    fi
+
+    if [[ ${KEEP_PIC_BMPS} != yes ]]
+    then
+	echo "INFO: bitmap dir " $(pwd) " df before clearing picN.bmps:" >> $LOG
+	df . >> $LOG
+	rm pic*.bmp 2> /dev/null
 	echo "INFO: After:"
 	df . >> $LOG
     fi

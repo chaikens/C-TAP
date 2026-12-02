@@ -16,10 +16,20 @@ cd $LITERAL_CTAP_SW_PATHNAME #
 #THE FILE-NAME SHOULD HAVE THE FORM     #
 #  C-TAP-<jobname>.sh                   #
 source code-HELPERS-DEFAULTS.h.sh       #
+echo                                    #
 echo Results will be in $RESULTS_DIR    #
+echo                                    #
 echo STEP: Do and check settings.       #
 # You can modify RESULTS_DIR            #
 #########################################
+
+##### Explain your run into the log at top and for each movie###
+
+RUN_EXPLANATION="Explanation: ffmpeg .mp4---->Half len/wid decimated frame (ffmpeg filter) .yuv raw (our table based YUVtoBMP pipeline)----->.bmp sequence -----> (Phase1aPipe) (redirects to/from files) > movie.int > (Phase1bPipe) > file.out  This is coded by $0"
+
+echo
+echo $RUN_EXPLANATION
+echo
 
 #When you had a good run numbered N, you could just
 #redo Phase1b and babymovie making by setting this:
@@ -29,6 +39,10 @@ echo STEP: Do and check settings.       #
 #You could use this feature to experiment with the CamSett
 #parameters, conveniently set in this script below, that
 #do not change Phase1a results.
+
+#When experimenting with analysis parameters,
+# you can save time by not making the baby movie, set to no:
+#MAKE_BABY_MOVIE=yes
 
 #When input movies are in a slow filesystem, you can specify
 #where in big fast filesystem we will copy them for temporary use.
@@ -42,7 +56,6 @@ FAST_FILESYS_DIR_IF_USED="/media/seth/CTAP"
 PHASE_1a=F1a.orig #keep for devel
 
 ARCHITECTURE="pipeline"  #keep for devel
-
 if [ $ARCHITECTURE = "pipeline" ] #keep for devel
 then
     PIPE_CAPTURE_BMPS=no
@@ -56,6 +69,9 @@ else
     echo This top level script is for pipeline architcture, but ARCHITECTURE was not set for that.
 fi
 
+
+
+
 ###########END OF users' system configuration settings###
 source code-SYSCONFIG.h.sh                              #
 #########################################################
@@ -67,6 +83,12 @@ source code-SYSCONFIG.h.sh                              #
 # are typically on secondary or removable drives. #
 ###################################################
 #SLOW_MOVIE_DIR=$(pwd)
+
+##################################################################
+#  Defaults are set for 3840x1920 input movies                   #
+#  pixel length measures for locating frame number drawings      #
+#  need to be adjusted (not yet automated) for other resolutions #
+##################################################################
 
 ext=mp4  #TO DO--refactor to a CAP_UND style USER_SETTING, not internal-var.
 movie_files="$SLOW_MOVIE_DIR/DroneShort1HalfDecimated.$ext"
@@ -125,16 +147,99 @@ PHASE_1b_LEVEL_REDO=0.98
 
 OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
 
-#The FLIR Algorithm sometimes requires the frame sequence to be decimated.
-#So, frame times get lost when extracted!
+############################################################################
+#                                                                          # 
+#   Here you relate any resolution (like 3840x2160 vs 1920x1080) scaling   #
+#   during pre-processing of movies to our analyses' scaling parameters    #
+#   below.                                                                 #
+#                                                                          #
+#  Examples:                                                               #
+#  "Half"                                                                  #
+#  MOVIE_SCALE=2; PIXPROC_SCALE=1; USER_SCALE=1                            #
+#  Preprocessing halves the movie resolution but croppings and exclusions  #
+#  are specified in the resulting half scale.                              #
+#  The halfing is commanded by the ffmpeg scale filter below.              #
+#                                                                          #
+#  "Full"                                                                  #
+#  MOVIE_SCALE=2; PIXPROC_SCALE=2; USER_SCALE=1                            #
+#  Analyze the originally scaled movie, and, code as you must, to use      #
+#  geometrically the same croppings and exclusions coded for "Half".       #
+#  that are are geometrically the same as for "Half".                      #
+#  No halfing is commanded to ffmpeg below.                                #
+#                                                                          #
+#  "Half" with Preprocessed (PP) input movies.                             #
+#  MOVIE_SCALE=1; PIXPROC_SCALE=1; USER_SCALE=1                            #
+#  and use no ffmpeg scaling filter below.                                 #
+#  Preprocessing halves the movie resolution; croppings and exclusions     #
+#  are specified in the resulting half scale.                              #
+#                                                                          #
+############################################################################
 
-# Information about FFMPEG_EXTRACT_FILTER
-# Basically, we usually preprocess the input movies, using the scripts in the PP dir
-# which are (currently) independent of this script.  When prepropressing is done,
-# the filter set below should be empty.  This script uses ffmpeg only to extract frames.
-#
-#FFMPEG_EXTRACT_FILTER=""
-#
+MOVIE_SCALE=2   #the original or preprocessed movie		      
+PIXPROC_SCALE=1 #FLIR processing and baby movie		      
+USER_SCALE=1    #Position, size, crops in CamSett and exclusion zones
+
+#########################################################################
+#                                                                       #
+#  --camera-index determines the choice of exclusion zone code          #
+#  (currently hard-coded in Phase1a.cpp)                                #
+#  The units used in that code, and in CROP_ parameters in proportion   #
+#  to USER_SCALE.                                                       #
+#                                                                       #
+#  Resolution scaling during proprocessing and setting of PIXPROC_SCALE #
+#  must be made consistent with those exclusion zone and crop units.    #
+#                                                                       #
+#  --camera_index 0  No exclusion zone.                                 #
+#  The rest are subject to change with Phase1a.cpp                      #
+#  --camera_index 1  For Drone Calib and BENCAM, exclude the camera's   #
+#    time drawing and frame number above it.                            #
+#  --camera_index 2 Ditto, plus a relevent ground-hugging zone.         #
+#  --camera_index >=3 Legacy exclusion zones                            #
+#########################################################################
+
+PHASE1_OTHER_OPTIONS=" --camera-index 2"
+
+############################################################################
+#                                                                          #
+#      Here's an assortment of preprocessing operations you might          #
+#      exclude by putting the # after the =                                #
+#                                                                          #
+#  You might also customize them, or their inclusion in the ffmpeg         #
+#  preprocessing parameters.                                               #
+#                                                                          # 
+# (ffmpeg -filter <FILTERCHAIN> requires multiple filters be separated     #
+# by , with no , for a single filter, and <FILTERCHAIN> must be non-empty. #
+# So modify filtering with caution, at least until we may automate more.   #
+#                                                                          #
+############################################################################
+
+
+#########################################################################
+#                                                                       #
+#   With PP, draw frame number should be done then, and if not,         #
+#   here first so the numbers identify the original movie's frames      #
+#                                                                       #
+#########################################################################
+
+DRAW_FRAME_NUM_FILTER='drawtext=font=ariel.ttf:text=%{n}:x=(w-tw)-140:fontcolor=white:box=1:boxcolor=0x00000099:fontsize=60'
+
+SCALE_HALF_FILTER='scale=trunc(iw/4)*2:trunc(ih/4)*2'
+
+#  cycle=5 is ffmpeg's decimate's default.
+#  It removes the least different within approx. 5 frames.
+DECIMATE_FILTER='decimate=cycle=5'
+
+# This removes approximately 4 out of every 5 frames.
+SETPTS_FILTER='setpts=N/100/TB'
+
+# USE our $SET_VFR_OPTION: We preset it by probing ffmpeg's option list and choosing
+# ' -vsync vfr ' or ' -fps_mode vfr ' ac
+VFR_OPTION=$SET_VFR_OPTION
+
+PROCESS_FILTERS_AND_OPTIONS="${SCALE_HALF_FILTER},${DECIMATE_FILTER},${SETPTS_FILTER}  $VFR_OPTION"
+
+FFMPEG_EXTRACT_FILTER=" -filter:v ${DRAW_FRAME_NUM_FILTER},${PROCESS_FILTERS_AND_OPTIONS} "
+
 # When you do not use preprocessing, the above filter string should do frame number drawing
 # followed by any processing which would be part of the FLIR algorithm.  
 #
@@ -158,19 +263,7 @@ OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
 #For HALF FRAME with DECIMATION extraction by ffmpeg
 #Also, the 2nd filter setpts is set presentation timestamps
 #FFMPEG_EXTRACT_FILTER='-report -filter:v drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf:text=%{n}:x=(w-tw)-140:y=(2*lh)-80:fontcolor=white:box=1:boxcolor=0x00000099:fontsize=60,scale=trunc(iw/4)*2:trunc(ih/4)*2,decimate=cycle=5,setpts=N/100/TB -fps_mode vfr'
-
-#
-# We found that in ffmpeg versions 8 and 9, -fps_mode vfr must be used, and in
-# the Ubuntu 22's ffmpeg, version 4, it must be -vsync vfr
-#
-
-#
-# With ffmpeg version 9, prebuilt installation, font selection by simple
-# family name fails.  So we found it necessary to specify the full pathname.
-#
-FFMPEG_EXTRACT_FILTER=' -filter:v drawtext=fontfile=/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf:text=%{n}:x=(w-tw)-140:y=(2*lh)-130:fontcolor=white:box=1:boxcolor=0x00000099:fontsize=60,scale=trunc(iw/4)*2:trunc(ih/4)*2,decimate=cycle=5,setpts=N/100/TB'$SET_VFR_OPTION
-# Full (Resolution) setting above differs from Half only in that full omits the filter
-# scale=trunc(iw/4)*2:trunc(ih/4)*2
+# For this job, we halve the resolution, decimate, and drop many frames
 
 #Beware: ffmpeg option names are -single_dash_underscore_sep.
 #Whilst our C++ commands use Unix style --double-dash-dash-sep.
@@ -178,17 +271,9 @@ FFMPEG_EXTRACT_FILTER=' -filter:v drawtext=fontfile=/usr/share/fonts/truetype/no
 # Eventually we may want to use -filter_complex
 # setpts is set presentation timestamps
 
-#for HALF-RESOLUTION with DECIMATION extraction.
-#FFMPEG_EXTRACT_FILTER="-vf scale=trunc(iw/4)*2:trunc(ih/4)*2,decimate,setpts=N/100/TB" 
 
 #See code-ANALYSIS.h.sh for the ffmpeg commands using this (or these) above
 # single output options.
-
-#For FULL FRAME with DECIMATION extraction by ffmpeg
-#Also, the 2nd filter setpts is set presentation timestamps
-
-#for HALF-RESOLUTION, ditto (simply add the scale filter)
-#FFMPEG_EXTRACT_FILTER="-vf scale=trunc(iw/4)*2:trunc(ih/4)*2,decimate,setpts=N/100/TB" 
 
 # THIS DroneShort1.mov ONLY: In the Phase1a C++ program, we wrote an exclusion
 # zone function for DroneShort1, and also named a camera for it.
@@ -199,37 +284,6 @@ FFMPEG_EXTRACT_FILTER=' -filter:v drawtext=fontfile=/usr/share/fonts/truetype/no
 #    a region containing the tree line.
 #(2) CROP just below the bottom of the non-excluded region, for efficiency sake.
 
-
-# These are used for both pipeline and frame .bmp architectures.
-
-#for FULL FRAME resolution, DECIMATED/pts extraction: 
-
-#Todo automate away this:
-MOVIE_TO_FRAME_DIV=2 #for Half resolution
-
-#These should vary with resolution
-MOVIE_SCALE=2   #the original or preprocessed movie		      
-PIXPROC_SCALE=1 #FLIR processing and baby movie		      
-USER_SCALE=1    #Position, size, crops in CamSett and exclusion zones
-
-OTHER_OPTIONS=" --camera-index 2"
-
-#on the other hand, For FULL FRAME, (DECIMATED) RESOLUTION
-#     MOVIE_TO_FRAME_DIV=1  #used by pipe arch, but not yet here.
-#     MOVIE_SCALE=2
-#     PIXPROC_SCALE=1
-#     USER_SCALE=1
-#     OTHER_OPTIONS="--no-crop --camera-index 2"
-
-#In the Phase1a C++ program, we wrote
-#an exclusion zone function for DroneShort1,
-#and also named a camera for it.
-
-##### Explain your run into the log at top and for each movie###
-
-RUN_EXPLANATION="Explanation: ffmpeg .mp4---->Half len/wid decimated frame (ffmpeg filter) .yuv raw (our table based YUVtoBMP pipeline)----->.bmp sequence -----> (Phase1aPipe) (redirects to/from files) > movie.int > (Phase1bPipe) > file.out  This is coded by $0"
-
-echo $RUN_EXPLANATION
 
 ####################################
 source code-ANALYSIS.h.sh          #

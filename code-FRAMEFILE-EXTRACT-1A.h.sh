@@ -1,4 +1,5 @@
 #echo SOURCED: code-FRAMEFILE-EXTRACT-1A.h.sh
+echo
 echo STEP: Ensuring frames are in "bitmaps dir="${BITMAPS_DIR}
 
 pushd $BITMAPS_DIR  > /dev/null #ffmpeg puts bitmaps in its cwd.
@@ -189,8 +190,6 @@ phase1a_cmd_args+=" ${phase1a_options} "
 phase1a_cmd_args+=" --write-mask-file ${RESULTS_DIR}/${IMAGE_MASK_BASE}"
 phase1a_cmd="${phase1a_cmd_args} 0 $nframes 0 >> ${RESULTS_DIR}/${RESULT_OF_1a_BASE} 2>>$LOG" 
   
-echo Running
-echofold ${phase1a_cmd}
 ( echo ; echo -n "cd "; pwd; echo ${phase1a_cmd} )  >>${COMMAND_ARCHIVE_PATHNAME}
 echo -n "PGM: " >>${LOG}
 echofold ${phase1a_cmd}  >>${LOG}
@@ -232,7 +231,7 @@ fi
 	#Phase1a_cmd_args="${Phase1a_cmd_args} ${OPT_CamSett} "
 	#Phase1a_cmd_args="${Phase1a_cmd_args} ${opt_scaling} "
 	
-	#Phase1a_cmd_args="${Phase1a_cmd_args} ${OTHER_OPTIONS} "
+	#Phase1a_cmd_args="${Phase1a_cmd_args} ${PHASE1_OTHER_OPTIONS} "
 	#Phase1a_cmd_args="${Phase1a_cmd_args} ${PHASE1A_OTHER_OPTIONS} "
 	#Phase1a_cmd="${Phase1a_cmd_args} >> ${RESULTS_DIR}/${RESULT_OF_1a_BASE} 2>>$LOG" 
 

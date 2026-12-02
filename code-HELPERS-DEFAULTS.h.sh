@@ -2,9 +2,22 @@
 set -u #NOW, expanding undefined shell variables will give an error like in decent languages!
 
 #help diagnose ffmpeg? changing termios
-stty -g
+# Some ffmpeg calls sometimes leave messed up terminal settings.
+# Set this to get stty to print all settings to help diagnose that.
+# Meanwhile, we call tset after ffmpeg calls!
+# If you set this in C-TAP-<jobname>.sh, you might also command
+# stty -g; tset; stty -g
+#before . code-HELPERS-DEFAULTS.h.sh
+STTY_G= #"stty -g"
+
+$STTY_G
 tset
-stty -g
+$STTY_G
+
+#Let's try to avoid leaving the terminal messed up if user interrupts the job.
+#TODO: explore other failures and what to trap to restore sane terminal settings.
+
+trap 'echo Received INT ^C signal, will tset before exit. FYI we do stty -g first; stty -g; tset; exit' INT
 
 source code-HELPERS.h.sh
 start_dir=$(pwd)
@@ -65,7 +78,8 @@ fi
 # family name fails.  So we found it necessary to specify the full pathname.
 # You may have to overide this in your system.
 #
-FRAME_NUM_FONT_FILE="/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"
+#Leave for C-TAP-<jobname>.sh for now.
+#FRAME_NUM_FONT_FILE="/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"
 #
 # It may be necessary to replace
 #                        font=ariel.ttf
@@ -80,9 +94,11 @@ FRAME_NUM_FONT_FILE="/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"
 #
 #  pixel lengths below would vary with the resolution of the input movies
 #  see ffmpeg-filters drawtext documentation
+
+#For now at least leave this default 
 #DRAW_FRAME_NUM_FILTER="drawtext=fontfile=$FRAME_NUM_FONT:text=%{n}:x=(w-tw)-140:y=(2*lh)-130:fontcolor=white:box=1:boxcolor=0x00000099:fontsize=60"
 
-DRAW_FRAME_NUM_FILTER="drawtext=font=ariel.ttf:text=%{n}:x=(w-tw)-140:y=(2*lh)-130:fontcolor=white:box=1:boxcolor=0x00000099:fontsize=60"
+#DRAW_FRAME_NUM_FILTER="drawtext=font=ariel.ttf:text=%{n}:x=(w-tw)-140:fontcolor=white:box=1:boxcolor=0x00000099:fontsize=60"
 
 #DOC: MOVIE_, PIXPROC_, USER_
 # You will likely need to override these depending on original resolution,
@@ -104,9 +120,6 @@ USER_SCALE=1     #Position, size, crops in CamSett and exclusion zones
 #variable for decision making
 ARCHITECTURE=pipeline
 
-#DOC: TRY_CONVERT_picbmp_TO_picbmpsee code-BABYMOVIE-BMP.h.sh
-# variations for performance improving development
-TRY_CONVERT_picbmp_TO_picbmp="no"  # see code-BABYMOVIE-BMP.h.sh
 #I thought that when running parallel jobs on an overloaded system, thrashing
 #would reduce performance.  But I noted little or no difference.
 ALLOW_THRASHING_BABIES="yes"       # yes will disable semaphore mutexing of baby making.
@@ -179,16 +192,34 @@ MAKE_BABY_MOVIE=yes
 #DOC: EXT baby movie extension
 EXT="MOV" #baby movie extension
 
-#DOC: KEEP_BABY_BMPS See code-BABYMOVIE-ALL-INCL-BITMAP.h.sh
-KEEP_BABY_BMPS=no
-#Do not delete all the bitmap files (original and drawn in) after making
-#the baby movie. 
+#In the framefile baby movie making architecture, the
+# .bmps extracted from the movie are named thumbNNNNNN.bmp
+# The baby movie making process then takes the ones selected
+# in the .out file and draws circles (and maybe more info)
+# into them.  The .bmps with circles are named picNNNNNN.bmp.
+
+#note: the picNNNNNN.bmps are always cleared before starting a new movie
+#because they will be different even when the thumbNNNNNN.bmps have
+#been reused.
+
+#DOC: KEEP_THUMB_BMPS See code-BABYMOVIE-ALL-INCL-BITMAP.h.sh
+KEEP_THUMB_BMPS=no
+#Do not delete the thumbNNN.bmp files after making the baby movie.
 #Set to yes for when you need to reuse the extracted bitmaps
 
-#DOC: KEEP_FIRST_BMPS for frame file baby movie making,
+#DOC: KEEP_PIC_BMPS for frame file baby movie making,
 #do not delete an extracted bitmap after making the image with circle from it.
 #Set to yes for when you need to reuse the extracted bitmaps
-KEEP_FIRST_BMPS=no
+KEEP_PIC_BMPS=no
+
+#DOC: RENAME_THUMB_TO_PIC_TO_DRAW_CIRCLE 
+RENAME_THUMB_TO_PIC_TO_DRAW_CIRCLE="no"  # see code-BABYMOVIE-ALL-INCL-BITMAP.h.sh
+# If this is yes, AND KEEP_THUMB_BMPS=yes,
+# instead of commanding imagemagick to create an new .bmp in which it drew our
+# circle (maybe in the future, other info), please rename thumbN.bmp to picN.bmp
+# and use picN.bmp for imagemagick's input and output
+# This variation was for performance improving development.
+# Pipelined baby making does not use use this to draw the circle.
 
 #DOC: When using the pipeline, for visualization and analysis, we may save as files
 # the .bmp images our pipeline converted from the stream of yuvs extracted by ffmpeg.
@@ -200,7 +231,7 @@ PIPE_CAPTURE_BMPS=no
 #DOC: PHASE1A_OTHER_OPTIONS
 #Other and future uses will not use this, it's referred in the Phase1a command.
 PHASE1A_OTHER_OPTIONS=""
-
+PHASE1_OTHER_OPTIONS=""
 
 #
 # for ARCHITECTURE=framefile only
@@ -260,10 +291,6 @@ OPT_CamSett=
 # defaults for development releases only
 NEW_BABY_DEVEL=yes
 
-
-
-
-
 #
 #  shell functions specific to us
 #
@@ -285,27 +312,31 @@ function kill_our_xterms() {
 
 
 function exit_greeting() {
+echo
 echo "True, full consciousness can now be reasserted by you poor human user."
 
 #the exiting skit is clumsy on slow ssh connections, so we don't do it for now
 
+echo
 echo "See the results in the xterms."
 cd ${start_dir}
-if [ ${KILL_XTERMS_DONT_ASK}"" = "yes" ]
+if [[ ${KILL_XTERMS_DONT_ASK} = yes ]]
 then
 	$(kill_our_xterms) 
 else
-    echo -n "Type yes to kill the xterms. Or, no, or wait 20sec:"
-    if ! read -t 20 yes
+    if ! read -p "Type yes to kill the xterms. Or, no, or wait 20sec:" -t 20 readin
     then
 	echo OK. Time for asking done, leaving the xterms.
 	echo Kill them manually or use ./killxterms.sh
     else
-	$(kill_our_xterms)
+	if [[ $readin = yes ]]
+	then
+	    $(kill_our_xterms)
+	else
+	    echo Kill them manually or use ./killxterms.sh
+	fi
     fi
 fi
-
-echo $0 Done
 
 if [ $MAKE_BABY_MOVIE"wawa" = "yeswawa" ]
 then
@@ -334,11 +365,8 @@ else
 fi
 
 #
-# THIS IS WEIRD
-# Somehow, we end up with -echo in terminal settings at this point.
-#Why is a mystery.  There are commented out DEBUG operations that had
-#been used to try to sort this out.  I'm giving up on this for now
+# THIS IS WEIRD--it's caused by ffmpeg displaying progress or querying the user for yes or help.
+# Somehow, we end up with -echo (no echo) in terminal settings at this point.
 #
-#stty echo
-#fixed see code-BABYMOVIE-YUVPIPE.h.sh
+#fixed by a kluge..we run tset in various places.
 }

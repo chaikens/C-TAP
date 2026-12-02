@@ -16,7 +16,7 @@ user_scale_option="--user-scale ${USER_SCALE}"
 #Phase1ab common options
 opt_scaling="${movie_scale_option} ${pixproc_scale_option} ${user_scale_option}"
 
-phase1a_options="${opt_scaling} ${OPT_CamSett} ${OTHER_OPTIONS} ${PHASE1A_OTHER_OPTIONS}"
+phase1a_options="${opt_scaling} ${OPT_CamSett} ${PHASE1_OTHER_OPTIONS} ${PHASE1A_OTHER_OPTIONS}"
 #check if $BITMAPS_DIR is null if we are not reusing bitmaps..I think that's done??
 if [ $ARCHITECTURE = "framefile" ]
 then
@@ -24,7 +24,7 @@ then
     #Note Phase1a --pipeline REJECTS --bitmaps-dir option. 
 fi
 
-phase1b_options="${opt_scaling} ${OPT_CamSett} ${OTHER_OPTIONS}"
+phase1b_options="${opt_scaling} ${OPT_CamSett} ${PHASE1_OTHER_OPTIONS}"
 
 #for pipelined frames: ffmpeg_pipe_extract input-movie-filename pipe-filename-with-yuv
 # It should be a named Unix pipe.

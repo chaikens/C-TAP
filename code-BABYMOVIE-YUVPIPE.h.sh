@@ -14,7 +14,10 @@ pipe_yuv_from_filter="${PIPE_DIR}/${JOBNAME}PIPE2.yuv" #should end in .yuv to te
 rm -f ${pipe_yuv_from_filter}  
 mknod ${pipe_yuv_from_filter} p
 
+echo
 echo STEP: "Starting baby making yuv extract-->BabyFilter--->MOV pipeline" Please wait...
+echo '(' To view progress, watch with say tail -f, or less, this file:
+echo ${RESULTS_DIR}/ffmpeg.log ' )'
 
 if [ ${xterm_ffmpeg_pid}x = "x" ]
 then
@@ -62,13 +65,13 @@ ${time_cmd_prefix} ${SOFTWARE_DIR}/BabyFilter --phase-1b-file ${phase1b_out} --o
 
 
 #echo BEFORE STARTING STAGE 3 OF YUVPIPE BABYMAKER, A TIMED CALL TO FFMPEG
-stty -g
+$STTY_G
 #Stage 3
 ${time_cmd_prefix} ffmpeg -hide_banner -y -s $imgdim -r 60 -i $pipe_yuv_from_filter  ${RESULTS_DIR}/${generic_baby_movie_name} &>>${RESULTS_DIR}/ffmpeg.log
 
-stty -g
+$STTY_G
 tset
-stty -g
+$STTY_G
 
 #eval ffmpeg -hide_banner -y -s $imgdim -r 60 -i $pipe_yuv_from_filter  -crf 25 "${RESULTS_DIR}/${generic_baby_movie_name}" &>>${RESULTS_DIR}/ffmpeg.log
 

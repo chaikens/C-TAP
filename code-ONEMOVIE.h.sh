@@ -69,6 +69,7 @@ then
 fi
 
 start_time_one_movie=$(uptimenow)
+echo
 echo STEP: Started $movie_file
 
 echo $(date)
@@ -247,10 +248,9 @@ then
     exit 1
 fi
 n=`cat $phase1b_out | wc -l`
-echo
+
 echo "INFO: First try of Phase1b reported $n frames have objects, see the lines in:"
 echo $phase1b_out
-echo
 
 if [ ${PHASE_1b_VERBOSE}xx == "yes"xx ]
 then
@@ -267,6 +267,7 @@ if [ $n -gt 50000 ] || [ $n -eq 0 ]
 then
     if [ $n == 0 ]
     then
+	echo
 	echo "STEP: Part deux: electric boogaloo... First try found 0 frames with objects."
 	echo "About to redo Phase1b."
 	echo "INFO:" "Part deux: electric boogaloo... First try found 0 frames with objects." >> $LOG
@@ -346,6 +347,7 @@ then
     (echo "INFO:" "Either too many or too few objects..." ; echo "On to the next movie, if any" ) >> $LOG
 
     finish_time_one_movie=$(uptimenow)
+    echo
     echo STEP: Finished movie $movie_file
     date
     echo "TIME:" finish at $finish_time_one_movie seconds. >> $LOG
@@ -361,6 +363,7 @@ if [ $MAKE_BABY_MOVIE"wawa" = "yeswawa" ]
 then
     if [ $phase1b_failed"wawa" = "nowawa" ]
     then
+	echo
 	echo STEP: making baby movie of frames selected by Phase1b.
 	echo "Logging range, deploying Little Green Men..circling 'em in picnn.bmps"
 	if [ ${NEW_BABY_DEVEL} = "yes" ]
@@ -397,6 +400,7 @@ fi
 
 popd > /dev/null
 
+echo
 echo "Cosmic consciousness has been achieved!!"
 echo "from yet another movie $o of $numMovieFiles."
 

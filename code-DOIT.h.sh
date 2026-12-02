@@ -83,8 +83,8 @@ numMovieFiles=$(echo $mf_list | wc -w )
 echo "INF: We will process this (these) size reported $numMovieFiles movie file(s)."
 
 
-#echo $movie_files
-ls -hs $movie_files
+# show sizes after dereferencing symbolic links.
+ls -hs --dereference-command-line $movie_files
 if [ $? != 0 ]
 then
    echo ERR: Trying to find the movies you requested.
@@ -100,7 +100,7 @@ for movie_file in $movie_files
 do
     ((++o))
     echo
-    echo -n "STEP: Begin processing $o of $numMovieFiles movie file(s) "
+    echo "STEP: Begin processing $o of $numMovieFiles movie file(s) "
     echo $(date)
 
     precopy_movie_file=$movie_file

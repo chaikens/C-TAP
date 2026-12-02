@@ -13,19 +13,18 @@ result_of_1a=$movie_base.int #NOT the name of the pipe, that's PIPE.int
 #(echo "CMD:"; type ffmpeg_pipe_extract) | cat >> $LOG
 #(type ffmpeg_pipe_extract; echo -n "cd "; pwd; ) >>${COMMAND_ARCHIVE_PATHNAME}
 #dandy shell way to set a value to a null or undef. param --------V--
-echo "INFO:" "Frame resolution is Movie resolution / ${MOVIE_TO_FRAME_DIV:=1}" | cat >> $LOG
 
 #echo ${FFMPEG_EXTRACT_FILTER}  >>${COMMAND_ARCHIVE_PATHNAME}
 
 # shell function defined by the script that included me
- width=$(($(widthOfMovie  ${movie_file})/MOVIE_TO_FRAME_DIV))
-height=$(($(heightOfMovie ${movie_file})/MOVIE_TO_FRAME_DIV))
+ppwidth=$((  ( $(widthOfMovie  ${movie_file}) * PIXPROC_SCALE ) / MOVIE_SCALE ))
+ppheight=$(( ( $(heightOfMovie ${movie_file}) * PIXPROC_SCALE ) / MOVIE_SCALE ))
 
-yuvsizeb=$(( (width*height*3)/2 ))
+yuvsizeb=$(( (ppwidth*ppheight*3)/2 ))
 
-echo "INFO:" Extracted frames width=${width} height=${height} yuvsizeb=${yuvsizeb} | cat >> $LOG
+echo "INFO:" Extracted frames width=${ppwidth} height=${ppheight} yuvsizeb=${yuvsizeb} | cat >> $LOG
 
-echo "INFO:" Processing ${width}x${height} frames from $movie_file | cat >> $LOG
+echo "INFO:" Processing ${ppwidth}x${ppheight} frames from $movie_file | cat >> $LOG
 
 yuvpipe=${PIPE_DIR}/${JOBNAME}PIPE.yuv
 rm -f $yuvpipe
@@ -37,8 +36,12 @@ mknod ${bmppipe} p
 
 now=$(uptimenow)
 echo "STEP:" 'STARTING pipeline EXTRACTION->YUVtoBMP->Phase1a at ' ${now} "seconds." >> $LOG
+echo 
 echo 'STEP: Starting pipeline EXTRACTION->YUVtoBMP->Phase1a' Please wait...
 date
+echo '(' To view progress, watch with say tail -f, or less, these files:
+echo ${RESULTS_DIR}/ffmpeg.log 
+echo ${RESULTS_DIR}/${RESULT_OF_1a_BASE} ' )'
 
 if [ ${xterm_ffmpeg_pid}x = "x" ]
 then
@@ -57,7 +60,7 @@ $(ffmpeg_pipe_extract ${movie_file}) & #MUST BE IN BACKGROUND!!
 # should be symbolically linked from top C-TAP dir
 # Soon we'll experiment more with this filter, maybe better config way.
 # pipe filenames must end in .yuv and .bmp respectively 
-yuv_filter_cmd="${SOFTWARE_DIR}/YUVToBMPStreamFilter   $width $height < ${yuvpipe} > ${bmppipe}  2>>$LOG"
+yuv_filter_cmd="${SOFTWARE_DIR}/YUVToBMPStreamFilter   $ppwidth $ppheight < ${yuvpipe} > ${bmppipe}  2>>$LOG"
 ( echo "CMD:"; echo $yuv_filter_cmd ; echo )  >>$LOG
 ( echo ; echo -n "cd "; pwd;  echo $yuv_filter_cmd ; echo )  >>${COMMAND_ARCHIVE_PATHNAME}
 # width and height are necessary since yuv frames are raw.
