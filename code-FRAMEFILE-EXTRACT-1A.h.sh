@@ -74,19 +74,26 @@ then
     (echo ; echo -n "cd "; pwd; type ffmpeg_bmp_extract; echo ) >>${COMMAND_ARCHIVE_PATHNAME}
     echo "FFMPEG_EXTRACT_FILTER=${FFMPEG_EXTRACT_FILTER}" >>${COMMAND_ARCHIVE_PATHNAME}
 
-    if [ ${xterm_ffmpeg_pid}x = "x" ]
-    then
-	touch ${RESULTS_DIR}/ffmpeg.log
-	xterm -bg '#E0FFFF' ${XTERM_PARAM} -geometry 160x30+0+100 -title 'ffmpeg extract bitmaps'  -e tail -f ${RESULTS_DIR}/ffmpeg.log &
-	#xterm -geometry 160x30+0+100 -title 'ffmpeg extract bitmaps'  -e less -f +F ${RESULTS_DIR}/ffmpeg.log &
-	xterm_ffmpeg_pid=$!  #to ensure just one xterm for ffmpeg; may kill at end.
-    fi
-
     extract_start_time=$(uptimenow)
     echo "ffmpeg is extracting frames into many many .bmp files"
     echo "stated at $extract_start_time sec."
-    echo "See progress in the ffmpeg extract bitmaps window. Now's a good coffee break time."
+    echo "Now's a good coffee break time..."
     echo "TIME:" "ffmpeg extraction started at $extract_start_time sec." >> $LOG
+
+    touch ${RESULTS_DIR}/ffmpeg.log
+    if [[ ${POPUP_PROGRESS_XTERMS} = yes ]]
+    then	
+	if [[ ${xterm_ffmpeg_pid}x = "x" ]]
+	then
+
+	    xterm -bg '#E0FFFF' ${XTERM_PARAM} -geometry 160x30+0+100 -title 'ffmpeg extract bitmaps'  -e tail -f ${RESULTS_DIR}/ffmpeg.log &
+	    #xterm -geometry 160x30+0+100 -title 'ffmpeg extract bitmaps'  -e less -f +F ${RESULTS_DIR}/ffmpeg.log &
+	    xterm_ffmpeg_pid=$!  #to ensure just one xterm for ffmpeg; may kill at end.
+	fi
+    else
+	echo '(' To view progress, watch with say tail -f, or less, this file:
+	echo ${RESULTS_DIR}/ffmpeg.log ' )'
+    fi
 
     ffmpeg_bmp_extract $movie_file $RESULTS_DIR/ffmpeg.log
     ret=$?

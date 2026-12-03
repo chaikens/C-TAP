@@ -1,5 +1,13 @@
 #echo SOURCED: code-SYSCONFIG.h.sh
 
+if [[ ${POPUP_PROGRESS_XTERMS} = yes ]]
+then
+   if ! which xterm &>/dev/null
+   then
+       POPUP_PROGRESS_XTERMS=no
+       echo WARN: You dont have the xterm program so POPUP_PROGRESS_XTERMS is set to no.
+   fi
+fi
 
 OPT_BIG_FAST_DIR=${FAST_FILESYS_DIR_IF_USED:-${OPT_BIG_FAST_DIR}}
 

@@ -98,9 +98,15 @@ then
     killall -q xterm 
 fi
 
-xterm ${XTERM_PARAM} -geometry 150x80+1000+0 -sb -title 'C-TAP LOG' -e less +F -f $LOG &
-#option +F acts like user types F (continue after end of file)
-xterm_pids+=" $!" #for killing 'em
+if [[ ${POPUP_PROGRESS_XTERMS} = yes ]]
+then
+    xterm ${XTERM_PARAM} -geometry 150x80+1000+0 -sb -title 'C-TAP LOG' -e less +F -f $LOG &
+    #option +F acts like user types F (continue after end of file)
+    xterm_pids+=" $!" #for killing 'em
+else
+    echo '(' To view progress, watch with say tail -f, or less, this file:
+    echo ${LOG} ' )'
+fi
 
 ################################################################################
 
@@ -122,10 +128,6 @@ then
     # Also, this ensures xterm's tail doesn't fail.
 
     #xterm -geometry 200x30+0+500 -title 'Phase 1a (.int file) output'  -e tail -f ${RESULTS_DIR}/${RESULT_OF_1a_BASE} -s 0.1 &
-    xterm -bg '#E0E0FF' ${XTERM_PARAM} -geometry 200x30+0+542 -title 'Phase 1a (.int file) output'  -e less +F ${RESULTS_DIR}/${RESULT_OF_1a_BASE} &
-    xterm_pids+=" $!" #for killing 'em
-
-    #That's where the C++ image processors expect us to be
 
     cat /dev/null > ${RESULTS_DIR}/${RESULT_OF_1a_BASE}
     #So stage loop can append results.
@@ -135,6 +137,17 @@ then
     #So we don't want to make it start ffmpeg.log with &>, but
     #we don't want to clutter it with previous movie entries.
     #When reusing PHASE1a, we needn't keep the orig PHASE1a log since it was good.
+
+    if [[ $POPUP_PROGRESS_XTERMS = yes ]]
+    then
+	xterm -bg '#E0E0FF' ${XTERM_PARAM} -geometry 200x30+0+542 -title 'Phase 1a (.int file) output'  -e less +F ${RESULTS_DIR}/${RESULT_OF_1a_BASE} &
+	xterm_pids+=" $!" #for killing 'em
+    else
+	echo '(' To view progress, watch with say tail -f, or less, this file:
+	echo ${RESULTS_DIR}/${RESULT_OF_1a_BASE}
+    fi
+    
+    #That's where the C++ image processors expect us to be
     
     if [ $ARCHITECTURE = "framefile" ]
     then
@@ -200,8 +213,14 @@ cat /dev/null > ${RESULTS_DIR}/${RESULT_OF_1b_BASE}
     
 #so xterm's less doesnt fess. We use less since the result is finished fast.
 
-xterm -bg '#FFFFE0' ${XTERM_PARAM} -geometry 80x80+0+0 -sb -title 'Phase1b .out' -e less -f +F ${RESULTS_DIR}/${RESULT_OF_1b_BASE} &
-xterm_pids+=" $!" #for killing 'em
+if [[ $POPUP_PROGRESS_XTERMS = yes ]]
+then
+    xterm -bg '#FFFFE0' ${XTERM_PARAM} -geometry 80x80+0+0 -sb -title 'Phase1b .out' -e less -f +F ${RESULTS_DIR}/${RESULT_OF_1b_BASE} &
+    xterm_pids+=" $!" #for killing 'em
+else
+    echo '(' To view progress, watch with say tail -f, or less, this file:
+    echo ${RESULTS_DIR}/${RESULT_OF_1b_BASE}
+fi
 
 #
 # level for Phase1b first try is 0.5, here----------------------------------------------V---

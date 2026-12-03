@@ -125,6 +125,10 @@ ARCHITECTURE=pipeline
 ALLOW_THRASHING_BABIES="yes"       # yes will disable semaphore mutexing of baby making.
 #IDEA!! Use >1 initialize semaphore to limit HOW MANY baby makers compete!
 
+#DOC: Run xterm window to view logs or files with less -f or tail -f
+#if no, print what filename to monitor.
+POPUP_PROGRESS_XTERMS=yes
+
 xterm_ffmpeg_pid=  #not for config.  empty, store single pid so we can test and eventually kill
 
 #DOC: KILLALL_XTERMS_AT_START control whether to run killall xterm near the beginning
@@ -317,23 +321,26 @@ echo "True, full consciousness can now be reasserted by you poor human user."
 
 #the exiting skit is clumsy on slow ssh connections, so we don't do it for now
 
-echo
-echo "See the results in the xterms."
 cd ${start_dir}
-if [[ ${KILL_XTERMS_DONT_ASK} = yes ]]
+if [[ $POPUP_PROGRESS_XTERMS = yes ]]
 then
-	$(kill_our_xterms) 
-else
-    if ! read -p "Type yes to kill the xterms. Or, no, or wait 20sec:" -t 20 readin
+    echo
+    echo "See the results in the xterms."
+    if [[ ${KILL_XTERMS_DONT_ASK} = yes ]]
     then
-	echo OK. Time for asking done, leaving the xterms.
-	echo Kill them manually or use ./killxterms.sh
+	$(kill_our_xterms) 
     else
-	if [[ $readin = yes ]]
+	if ! read -p "Type yes to kill the xterms. Or, no, or wait 20sec:" -t 20 readin
 	then
-	    $(kill_our_xterms)
-	else
+	    echo OK. Time for asking done, leaving the xterms.
 	    echo Kill them manually or use ./killxterms.sh
+	else
+	    if [[ $readin = yes ]]
+	    then
+		$(kill_our_xterms)
+	    else
+		echo Kill them manually or use ./killxterms.sh
+	    fi
 	fi
     fi
 fi

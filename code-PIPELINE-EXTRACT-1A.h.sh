@@ -39,17 +39,22 @@ echo "STEP:" 'STARTING pipeline EXTRACTION->YUVtoBMP->Phase1a at ' ${now} "secon
 echo 
 echo 'STEP: Starting pipeline EXTRACTION->YUVtoBMP->Phase1a' Please wait...
 date
-echo '(' To view progress, watch with say tail -f, or less, these files:
-echo ${RESULTS_DIR}/ffmpeg.log 
-echo ${RESULTS_DIR}/${RESULT_OF_1a_BASE} ' )'
 
-if [ ${xterm_ffmpeg_pid}x = "x" ]
+touch ${RESULTS_DIR}/ffmpeg.log
+
+if [[ $POPUP_PROGRESS_XTERMS = yes ]]
 then
-    touch ${RESULTS_DIR}/ffmpeg.log
-    xterm -bg '#E0FFFF' ${XTERM_PARAM} -geometry 160x30+0+100 -title 'ffmpeg extract bitmaps'  -e tail -f ${RESULTS_DIR}/ffmpeg.log &
-    #xterm -geometry 160x30+0+100 -title 'ffmpeg extract bitmaps'  -e less -f +F ${RESULTS_DIR}/ffmpeg.log &
-    xterm_ffmpeg_pid=$!  #to ensure just one xterm for ffmpeg; may kill at end.
+    if [ ${xterm_ffmpeg_pid}x = "x" ]
+    then
+	xterm -bg '#E0FFFF' ${XTERM_PARAM} -geometry 160x30+0+100 -title 'ffmpeg extract bitmaps'  -e tail -f ${RESULTS_DIR}/ffmpeg.log &
+	#xterm -geometry 160x30+0+100 -title 'ffmpeg extract bitmaps'  -e less -f +F ${RESULTS_DIR}/ffmpeg.log &
+	xterm_ffmpeg_pid=$!  #to ensure just one xterm for ffmpeg; may kill at end.
+    fi
+else
+    echo '(' To view progress, watch with say tail -f, or less, this file:
+    echo ${RESULTS_DIR}/ffmpeg.log ' )'
 fi
+
 
 $(ffmpeg_pipe_extract ${movie_file}) & #MUST BE IN BACKGROUND!!
 #${JOBNAME}PIPE.yuv is hardcoded in ffmpeg_pipe_extract.

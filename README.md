@@ -1,40 +1,42 @@
 # C-TAP Intro
-Please check out Section 3.2.1 on image analysis for UAP research starting on page 11 of https://arxiv.org/pdf/2312.00558
+Please check out Section 3.2.1 on image analysis for UAP research starting on page 11 of <https://arxiv.org/pdf/2312.00558>
 # C-TAP
-You're on the devel-pipeline branch.
+You're on the devel-all branch.
 =======
-To try this out, get the 125Mb movie named DroneShort1.mp4 from
-Google drive folder https://drive.google.com/drive/folders/15EOdKlvIPG9ORDVy3WBh5rX8cFSmmVQ7 .  
-If you don't have access, contact Matthew Szydagis at <matthew.szydagis@gmail.com>.
+To try this out, get the 125Mb movie named `DroneShort1.mp4` from
+Google drive folder <https://drive.google.com/drive/folders/15EOdKlvIPG9ORDVy3WBh5rX8cFSmmVQ7> .
+If you don't have access, contact Matthew Szydagis at <matthew.szydagis@gmail.com>. Or use `Drone3sec.mp4`.
 
 The results of today's 4-way comparison are visible in the 4 directories
-RESULTS-jobDS1[Full,Half]Decimated[FRAME,PIPE].
+`RESULTS-jobDS1[Full,Half]Decimated[FRAME,PIPE]`.
 
 Try it yourself:
-First, put DroneShort1.mp4 in  this directory.
+First, put `DroneShort1.mp4` in  this directory.
 
 Then, edit directory entries in
-the 4 C-TAP-jobDS1*.sh files for your system.
+the 4 `C-TAP-jobDS1*.sh` files for your system.
 
-Finally, execute DEMO.sh
-A shell run of all 4 is in DEMO.shellrun.txt
+Finally, execute `DEMO.sh`
+A shell run of all 4 is in `DEMO.shellrun.txt`
 
 The results and logs for the 4 demo runs, except for the .MOV baby movies, are in the
-directories symbolically linked from DemoFullFrame DemoFullPipe DemoHalfFrame DemoHalfPipe.
+directories symbolically linked from `DemoFullFrame` `DemoFullPipe` `DemoHalfFrame` `DemoHalfPipe`.
 
-We now have pipelining and .bmp frame storage as options to the same system. The results 
-show that for this test movie, the (1) .bmp disk storage architecture and (2) architecture
+We now have pipelining and .bmp frame storage as options to the same system. We recommend trying
+the pipeline option first. 
+
+The results 
+show that for this test movie, the (1) `.bmp` disk storage architecture and (2) architecture
 to pipe extract raw YUV images through our table-based YUV-BMP converter to the first
 phase of the FLIR algorithm 
 images yield identical results. This is true even though there are small differences
-between the .bmps produced by ffmpeg and our converter.
+between the `.bmps` produced by ffmpeg and our converter.
 
 The other movies in that Google drive folder are (1) for very short
 tests and (2) testing the functionality automatically iterating over
 a collection of movies.
 
- and improved configuration
-(CamSett.txt) management, to demonstrate the cropping functionality.
+v2.0 will be what the current release is based on.
 
 v1.0 (in the main branch) is mild refactorization of the original C-TAP. 
 It puts .bmp (Classical, 54-byte header) files on the disk after using 
@@ -53,12 +55,29 @@ That is in progress on the devel-scaling branch.
 
 Developed on Ubuntu. 
 Packages required for just the FLIR algorithm:
-git
-gcc
-g++
-ffmpeg
-imagemagick
-xterm
+
+* git
+
+* gcc
+
+* g++
+
+* ffmpeg
+
+* imagemagick
+
+* xterm (optional)
+
+
+If your ffmpeg is not up-to-date enough, it is convenient to unpack
+pre-built ffmpeg installations from https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases 
+Just `cd` to your ffmpeg's installation`bin` directory and command:
+
+```
+PATH=`pwd`:$PATH
+```
+
+Then go back to the `C-TAP` directory and run a `C-TAP-<jobname>.sh` script.
 
 Optional:
 YUView (to display the yuv 420p to bgr conversion table we build)

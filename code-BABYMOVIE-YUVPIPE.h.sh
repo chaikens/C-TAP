@@ -16,16 +16,23 @@ mknod ${pipe_yuv_from_filter} p
 
 echo
 echo STEP: "Starting baby making yuv extract-->BabyFilter--->MOV pipeline" Please wait...
-echo '(' To view progress, watch with say tail -f, or less, this file:
-echo ${RESULTS_DIR}/ffmpeg.log ' )'
 
-if [ ${xterm_ffmpeg_pid}x = "x" ]
+touch ${RESULTS_DIR}/ffmpeg.log
+if [[ $POPUP_PROGRESS_XTERMS = yes ]]
 then
-    touch ${RESULTS_DIR}/ffmpeg.log
-    xterm -bg '#E0FFFF' ${XTERM_PARAM} -geometry 160x30+0+100 -title 'ffmpeg extract bitmaps'  -e tail -f ${RESULTS_DIR}/ffmpeg.log &
-    #xterm -geometry 160x30+0+100 -title 'ffmpeg extract bitmaps'  -e less -f +F ${RESULTS_DIR}/ffmpeg.log &
-    xterm_ffmpeg_pid=$!  #to ensure just one xterm for ffmpeg; may kill at end.
+    if [ ${xterm_ffmpeg_pid}x = "x" ]
+    then
+	xterm -bg '#E0FFFF' ${XTERM_PARAM} -geometry 160x30+0+100 -title 'ffmpeg extract bitmaps'  -e tail -f ${RESULTS_DIR}/ffmpeg.log &
+	#xterm -geometry 160x30+0+100 -title 'ffmpeg extract bitmaps'  -e less -f +F ${RESULTS_DIR}/ffmpeg.log &
+	xterm_ffmpeg_pid=$!  #to ensure just one xterm for ffmpeg; may kill at end.
+    fi
+else
+    echo '(' To view progress, watch with say tail -f, or less, this file:
+    echo ${RESULTS_DIR}/ffmpeg.log ' )'
 fi
+
+    
+
 
 sttime=$(uptimenow)
 echo "TIME: Baby pipeline ffmpeg->yuv->BabyFilter->ffmpeg->MOV began " $sttime "sec." >> $LOG
