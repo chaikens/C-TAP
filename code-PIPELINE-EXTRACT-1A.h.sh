@@ -14,7 +14,7 @@ result_of_1a=$movie_base.int #NOT the name of the pipe, that's PIPE.int
 #(type ffmpeg_pipe_extract; echo -n "cd "; pwd; ) >>${COMMAND_ARCHIVE_PATHNAME}
 #dandy shell way to set a value to a null or undef. param --------V--
 
-#echo ${FFMPEG_EXTRACT_FILTER}  >>${COMMAND_ARCHIVE_PATHNAME}
+#echo ${qFFMPEG_EXTRACT_FILTER}  >>${COMMAND_ARCHIVE_PATHNAME}
 
 # shell function defined by the script that included me
 ppwidth=$((  ( $(widthOfMovie  ${movie_file}) * PIXPROC_SCALE ) / MOVIE_SCALE ))

@@ -72,6 +72,10 @@ else
     fi
 fi
 
+#DOC: FFMPEG_SS_TO_OPTIONS
+# user sets with say -ss 00:45 -to 01:45 to select portion to use.
+FFMPEG_SS_TO_OPTIONS=
+
 #DOC: FRAME_NUM_FONT
 #
 # With ffmpeg version 9, prebuilt installation, font selection by simple
@@ -86,7 +90,6 @@ fi
 # with                   fontfile=$FRAME_NUM_FONT_FILE
 # if you ffmpeg was not built with --enable-libfontconfig --enable-libfreetype
 #
-
 
 #DOC: DRAW_FRAME_NUM_FILTER
 #  use $DRAW_FRAME_NUM_FILTER for the first filter in your C-TAP-<jobname>.sh
