@@ -645,7 +645,7 @@ Line19 Value=14(ignored Key =mainThreshold=)
     store[26+13][i] = -1; //NumBoolsDivRange
     store[26+14][i] = -1; //ManyBools
     store[26+15][i] = -1; //GoldnE
-    store[26+16][i] = -1; //EvtN
+    store[26+16][i] = -1; //EvtN Last v1b line number == -1 for each frame not in an event.
 
     //refactor for ( int i = RewFram; i < (NumFrames-ForFram-2); ++i )
     if( (RewFram <= i) && (i < NumFrames-ForFram-2 )) {
@@ -677,7 +677,7 @@ Line19 Value=14(ignored Key =mainThreshold=)
 
 	//LAST INDEX COUNTED BY nVs
 	
-	if ( GoldenEvent || ManyBools  )
+	if ( GoldenEvent || ManyBools  ) 
 	  {
 	    unsigned short maxR = (unsigned short)store[1][i];
 	    unsigned short maxG = (unsigned short)store[4][i];
@@ -706,8 +706,10 @@ Line19 Value=14(ignored Key =mainThreshold=)
 	
 	    if ( (FrameNum[1]-FrameNum[0]) > FramBefNew && FrameNum[0] != 0 ) ++iEvtN;
 
-	    store[26+16][i] = iEvtN;
+	    store[26+16][i] = iEvtN; 
 	    //LAST INDEX COUNTED BY nVs
+	    //If we don't get here, store[26+16][i] retains its initial value of -1 which means
+	    //the frame is not in an event
 	    static_assert(16==nVs-1,"16==nVs-1 fails, please recompile with nVs set properly.");
 	    
 	    FrameNum[0] = FrameNum[1];
