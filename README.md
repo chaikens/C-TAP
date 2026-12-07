@@ -85,3 +85,7 @@ Recommended Optional:
 
 * `inkscape` (to locate coordinates for cropping and exclusion zones for new movie locations) 
 
+* Miniconda python development system, for running Visualizations in a Jupyter notebook. See [https://www.anaconda.com/docs/getting-started/miniconda/install/linux-install](https://www.anaconda.com/docs/getting-started/miniconda/install/linux-install) (more info to be added).
+
+
+
