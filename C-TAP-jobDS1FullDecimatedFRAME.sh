@@ -179,7 +179,7 @@ OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
 ############################################################################
 
 MOVIE_SCALE=2   #the original or preprocessed movie	
-PIXPROC_SCALE=2 #FLIR processing and baby movie	
+PIXPROC_SCALE=2 #CTAP processing and baby movie	
 USER_SCALE=1    #Position, size, crops in CamSett and exclusion zones
 
 #########################################################################

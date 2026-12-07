@@ -108,7 +108,7 @@ FFMPEG_SS_TO_OPTIONS=
 # resolution down-scaling, and specifying crop parameters and exclusion zones.
 #Specify relative scaling between:
 MOVIE_SCALE=1    #the original or preprocessed movie
-PIXPROC_SCALE=1  #FLIR processing and baby movie
+PIXPROC_SCALE=1  #CTAP processing and baby movie
 USER_SCALE=1     #Position, size, crops in CamSett and exclusion zones
 
 #DOC: NEW_BABY_DEVEL

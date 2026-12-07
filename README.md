@@ -1,6 +1,6 @@
-# C-TAP Intro
-Please check out Section 3.2.1 on image analysis for UAP research starting on page 11 of <https://arxiv.org/pdf/2312.00558>
-# C-TAP
+# CTAP Intro
+Please check out Section 3.2.1 on image analysis for UAP research starting on page 11 of <https://arxiv.org/pdf/2312.00558> The "FLIR" algorithm described there has been renamed "CTAP".  It currently consists of two phases "CTAP1a" and "CTAP1b".
+# CTAP
 You're on the devel-all branch.
 =======
 To try this out, get the 125Mb movie named `DroneShort1.mp4` from
@@ -28,7 +28,7 @@ the pipeline option first.
 The results 
 show that for this test movie, the (1) `.bmp` disk storage architecture and (2) architecture
 to pipe extract raw YUV images through our table-based YUV-BMP converter to the first
-phase of the FLIR algorithm 
+phase of the CTAP algorithm 
 images yield identical results. This is true even though there are small differences
 between the `.bmps` produced by ffmpeg and our converter.
 
@@ -54,9 +54,9 @@ of arbitrary image resolutions instead of 1920x1040 only.
 That is in progress on the devel-scaling branch.
 
 Developed on Ubuntu. 
-Packages required for just the FLIR algorithm:
+Packages required for just the CTAP algorithm:
 
-* git
+* git (unless you download a single (.tar) archive.)
 
 * gcc
 
@@ -79,6 +79,9 @@ PATH=`pwd`:$PATH
 
 Then go back to the `C-TAP` directory and run a `C-TAP-<jobname>.sh` script.
 
-Optional:
-YUView (to display the yuv 420p to bgr conversion table we build)
+Recommended Optional: 
+
+* `YUView` (to display the yuv 420p to bgr conversion table we build) 
+
+* `inkscape` (to locate coordinates for cropping and exclusion zones for new movie locations) 
 

@@ -127,7 +127,7 @@ OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
 #analysis options, that is what is done.
 #We'll look at TESTING/TestPipeOpt code to do that.
 
-#The FLIR Algorithm requires the frame sequence to be decimated.
+#The CTAP Algorithm requires the frame sequence to be decimated.
 #So, frame times get lost when extracted!
 
 #ffmpeg option notes.  We use

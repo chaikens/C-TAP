@@ -164,7 +164,7 @@ to some common Ucoord, for the future machine learning level work.
 
  A little background: When I got the .bmp, Fullframe try working on DroneShort1, I had to use an exclusion zone
  around the date/time display in order to get a better result; whilst no need for Half-frame--this might have done cropping,
- don't know for sure.  In the full frame try, FLIR got badly distracted by the date-time display. 
+ don't know for sure.  In the full frame try, CTAP got badly distracted by the date-time display. 
 
  We really want to vary Processing resolutions.  Mcoords don't change.
   So, Mcoord <---> Pcoord must vary at runtime
@@ -1111,7 +1111,7 @@ int main( int argc, char** argv ) {
 	if ( !(*inExclusionZone)(ii, jj) ) {
 
           //////////////////////////////////////////////////////////////////////////////////////////////
-	  /////////////////////////////////////////FLIR PHASE1A Calculation/////////////////////////////
+	  /////////////////////////////////////////CTAP1a Calculation/////////////////////////////
           //////////////////////////////////////////////////////////////////////////////////////////////
 
 

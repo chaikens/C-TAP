@@ -179,7 +179,7 @@ OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
 ############################################################################
 
 MOVIE_SCALE=2   #the original or preprocessed movie	
-PIXPROC_SCALE=1 #FLIR processing and baby movie	
+PIXPROC_SCALE=1 #CTAP processing and baby movie	
 USER_SCALE=1    #Position, size, crops in CamSett and exclusion zones
 
 #########################################################################
@@ -244,7 +244,7 @@ PROCESS_FILTERS_AND_OPTIONS="${SCALE_HALF_FILTER},${DECIMATE_FILTER},${SETPTS_FI
 FFMPEG_EXTRACT_FILTER=" -filter:v ${DRAW_FRAME_NUM_FILTER},${PROCESS_FILTERS_AND_OPTIONS} "
 
 # When you do not use preprocessing, the above filter string should do frame number drawing
-# followed by any processing which would be part of the FLIR algorithm.  
+# followed by any processing which would be part of the CTAP algorithm.  
 #
 # AND, this script should input the PREPROCESSED movies.
 # 
@@ -252,7 +252,7 @@ FFMPEG_EXTRACT_FILTER=" -filter:v ${DRAW_FRAME_NUM_FILTER},${PROCESS_FILTERS_AND
 # (1) We usually want the original frame numbers to be drawn into each frame.  That
 #     will be done by the first filter of the ffmpeg run on the original movie.
 # (2) Often but not always we want the first ffmpeg run to decimate, change encoding,
-#     or reduce resolution. The FLIR Algorithm sometimes requires the frame sequence
+#     or reduce resolution. The CTAP Algorithm sometimes requires the frame sequence
 #     to be decimated, when the objects move slowly. So, frame times get lost.
 # (3) The first ffmpeg run result movis is used twice: First it provides the input
 #     frames to Phase1a, and second the frames selected by Phase1b to make the baby movie.

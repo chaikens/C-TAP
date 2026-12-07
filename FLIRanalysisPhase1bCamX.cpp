@@ -202,6 +202,7 @@ Line19 Value=14(ignored Key =mainThreshold=)
     // chaikens annotation/refactorization.
     // FLIR stands for Forward-Looking InfraRed, cameras for which
     // this project was started, but then extended to regular cameras.
+    // We have renamed it CTAP because the choice of FLIR was merely historical. 
     //
     //Page11 par1,3: min and max diffs in pixels between successive frames.
     //

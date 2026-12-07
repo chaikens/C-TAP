@@ -101,7 +101,7 @@ PIXPROC_SCALE_OPTION="--pixproc-scale 1"
 USER_SCALE_OPTION="--user-scale 1"
 OTHER_OPTIONS=" --camera-index 1"
 
-#The FLIR Algorithm requires the frame sequence to be decimated.
+#The CTAP Algorithm requires the frame sequence to be decimated.
 #So, frame times get lost when extracted!
 
 #ffmpeg option notes.  We use
