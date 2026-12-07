@@ -92,12 +92,13 @@ source code-SYSCONFIG.h.sh                              #
 
 ext=mp4  #TO DO--refactor to a CAP_UND style USER_SETTING, not internal-var.
 movie_files="$SLOW_MOVIE_DIR/DS.$ext"
-#### note-we use different names for the same movie
-#    to separate results of different experiments.
 
 ###################################################################
 #Here is how to configure a dir full of movies for research, not  #
 # testing: movie_files="$SLOW_MOVIE_DIR/N884A6_ch1_main_*.$ext"   #
+#                                                                 #
+# You can also call the script the movie files as arguments, then #
+# the above setting of movie_files will be ignored                #
 ###################################################################
 
 #################################
@@ -241,10 +242,6 @@ VFR_OPTION=$SET_VFR_OPTION
 #PROCESS_FILTERS_AND_OPTIONS="${SCALE_HALF_FILTER},${DECIMATE_FILTER},${SETPTS_FILTER},select=between(n\,100\,599)'   $VFR_OPTION -frames:v:0 600 "
 
 PROCESS_FILTERS_AND_OPTIONS="${SCALE_HALF_FILTER},${DECIMATE_FILTER},${SETPTS_FILTER},select=between(n\,400\,2099)'   $VFR_OPTION -frames:v:0 1700 "
-
-
-
-
 
 #Do not put this in FFMPEG_EXTRACT_FILTER,
 #it is automatically put ffmpeg's input file.
