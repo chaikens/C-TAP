@@ -23,7 +23,7 @@ echo STEP: Do and check settings.       #
 
 ##### Explain your run into the log at top and for each movie###
 
-RUN_EXPLANATION="Explanation: Experiment with MarkCamByBenWK movies, scene 1 of 2"
+RUN_EXPLANATION="Marks videos, group 1."
 
 echo $RUN_EXPLANATION
 
@@ -43,11 +43,11 @@ echo $RUN_EXPLANATION
 OPT_BIG_FAST_DIR=
 
 #we may need this to store lots of big bitmaps
-FAST_FILESYS_DIR_IF_USED=
+FAST_FILESYS_DIR_IF_USED="/media/seth/SilverOrig"  #RUN2-...
 
 PHASE_1a=F1a.orig #keep for devel
 
-ARCHITECTURE="pipeline"  #keep for devel
+ARCHITECTURE="framefile"  #RUN1 pipeline RUN2 framefile keep for devel
 
 if [ $ARCHITECTURE = "pipeline" ] #keep for devel
 then
@@ -57,6 +57,9 @@ then
 	BITMAPS_DIR_NAME="bitmaps-${JOBNAME}" 
 	BITMAPS_PARENT_DIR=$FAST_FILESYS_DIR_IF_USED/bmdir 
 	BITMAPS_DIR="${BITMAPS_PARENT_DIR}/${BITMAPS_DIR_NAME}"
+
+	KEEP_THUMB_BMPS=yes #RUN34
+	KEEP_PIC_BMPS=yes   #RUN34
     fi
 else
     echo This top level script is for pipeline architcture, but ARCHITECTURE was not set for that.
@@ -82,8 +85,11 @@ source code-SYSCONFIG.h.sh                              #
 
 
 ext=mp4  #TO DO--refactor to a CAP_UND style USER_SETTING, not internal-var.
-movie_files=
-#We will specify each movie on this scripts command.
+#movie_files="/media/seth/CTAP/MOVIES/MarkCamByBenWK/Work1/20260404.21.23.00.mp4" #RUN12
+movie_files="/media/seth/CTAP/MOVIES/MarkCamByBenWK/Work1/Sub400-47020260404.21.23.00.mp4" #RUN34(short movie)
+
+#movie_files="/media/seth/CTAP/MOVIES/MarkCamByBenWK/Work1/2*.$ext"
+#RESULTS_DIR="/media/seth/CTAP/MOVIES/MarkCamByBenWK/Work1/RESULTS-${JOBNAME}"
 #### note-we use different names for the same movie
 #    to separate results of different experiments.
 
@@ -130,7 +136,7 @@ FracYes= 1.0
 CROP_XI= 0
 CROP_XF= 956
 CROP_YI= 0
-CROP_YF= 2159
+CROP_YF= 3839
 mainThreshold= 1
 EOF
 
@@ -167,9 +173,9 @@ OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
 #                                                                          #
 ############################################################################
 
-MOVIE_SCALE=1   #the original or preprocessed movie		      
-PIXPROC_SCALE=1 #CTAP processing and baby movie		      
-USER_SCALE=1    #Position, size, crops in CamSett and exclusion zones
+MOVIE_SCALE=2   #RUN123=1 RUN4=2 #the original or preprocessed movie		      
+PIXPROC_SCALE=1 #RUN123=1 RUN4=1 CTAP processing and baby movie		      
+USER_SCALE=2    #RUN123=1 RUN4=2 Position, size, crops in CamSett and exclusion zones
 
 #########################################################################
 #                                                                       #
@@ -183,7 +189,9 @@ USER_SCALE=1    #Position, size, crops in CamSett and exclusion zones
 #                                                                       #
 #########################################################################
 
-OTHER_OPTIONS=" --camera-index 1"
+#Mark's date/times are drawn in lower left corner, and now our frame
+# numberings are there too.  So use the null exclusion zone.
+CAMERA_INDEX=" --camera-index 0"
 
 #########################################################################
 #                                                                       #
@@ -204,24 +212,26 @@ OTHER_OPTIONS=" --camera-index 1"
 #   here first so the numbers identify the original movie's frames      #
 #                                                                       #
 #########################################################################
-DRAW_FRAME_NUM_FILTER='drawtext=font=ariel.ttf:text=%{n}:x=(w-tw)-140:fontcolor=white:box=1:boxcolor=0x00000099:fontsize=60'
+#DRAW_FRAME_NUM_FILTER='drawtext=font=ariel.ttf:text=%{n}:x=(w-tw)-140:fontcolor=white:box=1:boxcolor=0x00000099:fontsize=60'
 
-SCALE_HALF_FILTER='scale=trunc(iw/4)*2:trunc(ih/4)*2'
+SCALE_HALF_FILTER='scale=trunc(iw/4)*2:trunc(ih/4)*2' #RUN4 uncomment
 
 #  cycle=5 is ffmpeg's decimate's default.
 #  It removes the least different within approx. 5 frames.
-DECIMATE_FILTER='decimate=cycle=5'
+#DECIMATE_FILTER='decimate=cycle=5'
 
 # This removes approximately 4 out of every 5 frames.
-SETPTS_FILTER='setpts=N/100/TB'
+#SETPTS_FILTER='setpts=N/100/TB'
 
 # USE our $SET_VFR_OPTION: We preset it by probing ffmpeg's option list and choosing
 # ' -vsync vfr ' or ' -fps_mode vfr ' ac
-VFR_OPTION=$SET_VFR_OPTION
+#VFR_OPTION=$SET_VFR_OPTION
 
-PROCESS_FILTERS_AND_OPTIONS="  $VFR_OPTION"
+#PROCESS_FILTERS_AND_OPTIONS="${DECIMATE_FILTER},${SETPTS_FILTER}  $VFR_OPTION"
 
-FFMPEG_EXTRACT_FILTER=" -filter:v ${DRAW_FRAME_NUM_FILTER} ${PROCESS_FILTERS_AND_OPTIONS} "
+#We already removed audio and drew frame numbers.
+#FFMPEG_EXTRACT_FILTER=" "  #RUN 1(pipeline) 23(framefile)
+FFMPEG_EXTRACT_FILTER=" -filter:v ${SCALE_HALF_FILTER} "  #RUN 4
 
 
 #

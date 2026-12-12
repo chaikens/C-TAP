@@ -241,6 +241,7 @@ int no_crop = 0; //scaleCD  //Should we keep this?
 char * mask_filename = 0;
 
 //scaling? will use this everywhere including width and height
+
 typedef uint16_t pixCoord; //scaleCD
 //
 //Maybe, someday, the pixCoord type will be a C++ class, with
@@ -349,30 +350,27 @@ pixCoord CROP_YI, /*LEFT edge  Initial HORIZONTAL COORDINATE, its for the
    (which is confusing to some of us)
 */
 
-//scaleCD -- May 2026 we use this!
-pixCoord UtoPmult; //Undefined, set in runtime after option processing.
-pixCoord UtoP( pixCoord c ) { return UtoPmult*c; } //don't bother inlining or
+//scaleCD -- Dec 2026 do all scaling calc. in float so that
+//the same code handles factors 2.0 and 0.5 
+float UtoPmult; //Undefined, set in runtime after option processing.
+pixCoord UtoP( float c ) { return (pixCoord)( UtoPmult*c ); }
+//        hummpfff.. watch out, cast has > precedence than mult!
+
+//Don't bother inlining or
 // worse, compile-time configuration!  Today's optimizing compilers and
 // out-of-ording, cached, pipelined CPU/ALUs make such hand tricks
 // insignificant.  But, it's possible that separate cropping is
 // more efficient than including that in exclusion zone functions,
 // since cropping can REDUCE THE RANGE OF THE MAIN LOOP
 // by \Theta(length*width).
-float UtoPmultFloat;
-float UtoPFloat(float c) { return UtoPmultFloat*c; }
 
-
-
-//scaleCD
-//dont use yet while still working on 1 vs 2 scaling in April 2026's
-//4-way comparison project.
 /** 
  *I'm using this ordering of variables since it's consistent
  * with the exclusion zone functions ((ezFun)(ii, jj)) below.
  */
 bool DONT_USE_YET_CROP(  pixCoord vert, pixCoord horiz ) {
-  return  ((UtoP(CROP_YI) <= horiz <= UtoP(CROP_YF)) && (UtoP(CROP_XI) <= vert < UtoP(CROP_XF)));
-  //Whoppie! C/C++ accepts the mathematicians' syntax for ordered interval containment!
+  return  ((UtoP(CROP_YI) <= horiz) && (horiz <= UtoP(CROP_YF)) && (UtoP(CROP_XI) <= vert) && (vert < UtoP(CROP_XF)));
+  //Whoppie! C/C++ DOES NOT accepts the mathematicians' syntax for ordered interval containment!
 }
 
  
@@ -940,11 +938,10 @@ int main( int argc, char** argv ) {
   // for the original, and for full resolution, we use --movie-scale 2 -pixproc-scale 1
   // all with --user-scale 1 set by default.
   // (We no longer pretend anything.)
-  UtoPmult = Pscale/Uscale;
-  UtoPmultFloat = ((float)Pscale)/((float)Uscale);
+  UtoPmult = ((float)Pscale)/((float)Uscale);
   //For now, we don't use or check Uscale, nor do other scaling.
-  if( UtoPmult != 1 )
-    fprintf(stderr,"Compile Time and CamSett crop constants will be *%u before comparison with a pix coord.\n",
+  if( UtoPmult != 1.0 )
+    fprintf(stderr,"INFO: Compile Time and CamSett crop constants will be *%f before comparison with a pix coord.\n",
 	    UtoPmult);
 
   //Might be set by get_our_options.
@@ -1038,7 +1035,8 @@ int main( int argc, char** argv ) {
       CROP_YF = argCROP_YF;
       cerr << "CamSett CROPs overruled by crop-args options" << endl;
     }
-    i_loop_from = height - UtoP(CROP_XF);  //so, for now CROPS should certainly
+
+    i_loop_from = height - UtoP(CROP_XF);        //Now CROPS should certainly
     i_loop_lt   = height - 1 - UtoP(CROP_XI);    //be in the Pcoord system.
     j_loop_from = UtoP(CROP_YI);
     j_loop_lt   = UtoP(CROP_YF);
@@ -1084,7 +1082,14 @@ int main( int argc, char** argv ) {
       mask = new BitA(width,height);
     }
     
-    //pixel process loop:
+    //////////////////////////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////CTAP PHASE1A Calculation/////////////////////////////
+    //////////////////////////////////////////////////////////////////////////////////////////////
+
+    int npixused = 0;
+    //Pixel process loop 1 
+    //Find the min and max differences and their first found locations.
+    //Also, construct the mask of 1 bits for not cropped or excluded pixels.
     for ( int i = (i_loop_from); i < (i_loop_lt); ++i ) {
       for ( int j = (j_loop_from); j < (j_loop_lt); ++j ) {
 	

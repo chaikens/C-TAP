@@ -81,7 +81,7 @@ prt=" /proc/uptime=${phase1a_start_time}"
 echo "TIME:" $prt >> $LOG
 
 phase1a_cmd_args="$time_cmd_prefix ${SOFTWARE_DIR}/${PHASE_1a} --pipeline "
-phase1a_cmd_args+=" ${phase1a_options} "
+phase1a_cmd_args+=" ${CAMERA_INDEX_OPTION} "
 phase1a_cmd_args+=" 0 100000000 0 "
 phase1a_cmd_args+=" --write-mask-file ${RESULTS_DIR}/${IMAGE_MASK_BASE}"
 phase1a_cmd_args+=" < ${bmppipe} "

@@ -200,7 +200,7 @@ USER_SCALE=1    #Position, size, crops in CamSett and exclusion zones
 #  --camera_index >=3 Legacy exclusion zones                            #
 #########################################################################
 
-PHASE1_OTHER_OPTIONS=" --camera-index 2"
+CAMERA_INDEX_OPTION=" --camera-index 2"
 
 ############################################################################
 #                                                                          #

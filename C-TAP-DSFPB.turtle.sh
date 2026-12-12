@@ -168,7 +168,7 @@ MOVIE_TO_FRAME_DIV=1 #used by the pipe architecture, but not yet here.
 MOVIE_SCALE_OPTION="--movie-scale 2"
 PIXPROC_SCALE_OPTION="--pixproc-scale 2"
 USER_SCALE_OPTION="--user-scale 1"
-OTHER_OPTIONS="--camera-index 1"
+CAMERA_INDEX_OPTION="--camera-index 1"
 
 #In the Phase1a C++ program, we wrote
 #an exclusion zone function for DroneShort1,

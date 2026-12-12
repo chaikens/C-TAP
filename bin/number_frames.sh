@@ -9,5 +9,5 @@ DRAW_FRAME_NUM_FILTER='drawtext=font=ariel.ttf:text=%{n}:x=(w-tw)-140:y=main_h:y
 
 set -x
 
-ffmpeg -y -v error -an -i $1 -filter:v $DRAW_FRAME_NUM_FILTER numbered.$1
+$ffmpeg -y -v error -an -i $1 -filter:v $DRAW_FRAME_NUM_FILTER numbered.$1
 

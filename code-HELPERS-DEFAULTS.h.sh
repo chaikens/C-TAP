@@ -237,8 +237,7 @@ PIPE_CAPTURE_BMPS=no
 
 #DOC: PHASE1A_OTHER_OPTIONS
 #Other and future uses will not use this, it's referred in the Phase1a command.
-PHASE1A_OTHER_OPTIONS=""
-PHASE1_OTHER_OPTIONS=""
+CAMERA_INDEX_OPTION="--camera-index 0"
 
 #
 # for ARCHITECTURE=framefile only
