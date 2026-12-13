@@ -70,7 +70,7 @@ source code-MOVIES.h.sh         #
 echo YOUR-ANALYSIS-$JOBNAME     #
 #################################
 
-#OPT_CamSett="--CamSett-file $(pwd)/CamSett.txt"
+#CAMSETT_OPT="--CamSett-file $(pwd)/CamSett.txt"
 cat > tempCamSett.txt <<EOF
 smallestThr= 0
 biggestThr= 254
@@ -94,7 +94,7 @@ CROP_YF= 1920
 mainThreshold= 14
 EOF
 
-OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
+CAMSETT_OPT="--CamSett-file $(pwd)/tempCamSett.txt"
  
 
 

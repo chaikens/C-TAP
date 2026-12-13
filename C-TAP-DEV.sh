@@ -72,7 +72,7 @@ source code-MOVIES.h.sh         #
 echo YOUR-ANALYSIS-$JOBNAME     #
 #################################
 
-#OPT_CamSett="--CamSett-file $(pwd)/CamSett.txt"
+#OPT_CAMSETT="--CamSett-file $(pwd)/CamSett.txt"
 
 ############ Vary CamSett.txt settings here! #########
 #
@@ -105,7 +105,7 @@ CROP_YF= 1920
 mainThreshold= 14
 EOF
 
-OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
+CAMSETT_OPT="--CamSett-file $(pwd)/tempCamSett.txt"
 
 #Not done yet: when we specify pipelining here, and include the below
 #analysis options, that is what is done.

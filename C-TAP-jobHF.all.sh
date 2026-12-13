@@ -83,7 +83,7 @@ EOF
 PHASE_1b_LEVEL=0.3
 PHASE_1b_LEVEL_REDO=0.98
 
-OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
+CAMSETT_OPT="--CamSett-file $(pwd)/tempCamSett.txt"
 
 #Not done yet: when we specify pipelining here, and include the below
 #analysis options, that is what is done.  We'll look at TESTING/TestPipeOpt code

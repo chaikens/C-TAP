@@ -1,5 +1,6 @@
 typedef uint16_t pixCoord;
 pixCoord UtoP(float c);
+float UtoPf(float c);
 
 /*************************   EXCLUSION ZONING ************************************
  ******  implemented in EZ bottom trapezoid class class EZvtraps in EZbtraps.h ***
@@ -64,12 +65,12 @@ class EZbtraps {
 	float xR = xL + xD;
 	float yR = yL + yD;
 	//C++ trap: Unlike Python, ( A <= x <= B ) doesn't work!
-	if ( (UtoP(xL) <= x) && (x <= UtoP(xR)) )
+	if ( (UtoPf(xL) <= x) && (x <= UtoPf(xR)) )
 	  {
-	    if( (- UtoP(yD)*((float)x)
-		 + UtoP(xD)*((float)y)
-		 + UtoP(yD)*UtoP(xL)
-		 - UtoP(yL)*UtoP(xD)) >= 0)
+	    if( (- UtoPf(yD)*((float)x)
+		 + UtoPf(xD)*((float)y)
+		 + UtoPf(yD)*UtoPf(xL)
+		 - UtoPf(yL)*UtoPf(xD)) >= 0)
 	      {
 		return true;
 	      }

@@ -359,6 +359,7 @@ pixCoord CROP_YI, /*UtoP(CROP_YI) is the closed LEFT edge boundary.
 //the same code handles factors 2.0 and 0.5 
 float UtoPmult; //Undefined, set in runtime after option processing.
 pixCoord UtoP( float c ) { return (pixCoord)( UtoPmult*c ); }
+float UtoPf( float c ){ return UtoPmult*c; }
 //        hummpfff.. watch out, cast has > precedence than mult!
 
 //Don't bother inlining or

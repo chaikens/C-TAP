@@ -16,7 +16,7 @@ user_scale_option="--user-scale ${USER_SCALE}"
 #Phase1ab common options
 opt_scaling="${movie_scale_option} ${pixproc_scale_option} ${user_scale_option}"
 
-phase1a_options="${opt_scaling} ${OPT_CamSett} ${CAMERA_INDEX_OPTION} "
+phase1a_options="${opt_scaling} ${CAMSETT_OPT} ${CAMERA_INDEX_OPTION} "
 #check if $BITMAPS_DIR is null if we are not reusing bitmaps..I think that's done??
 if [ $ARCHITECTURE = "framefile" ]
 then

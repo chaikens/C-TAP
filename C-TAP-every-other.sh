@@ -138,7 +138,7 @@ EOF
 PHASE_1b_LEVEL=0.5
 PHASE_1b_LEVEL_REDO=0.98
 
-OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
+CAMSETT_OPT="--CamSett-file $(pwd)/tempCamSett.txt"
 
 ############################################################################
 #                                                                          # 

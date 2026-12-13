@@ -108,7 +108,7 @@ source code-MOVIES.h.sh         #
 #All the settings are copied into the job run's log file.
 
 #Don't use default CamSett.txt file
-#OPT_CamSett="--CamSett-file $(pwd)/CamSett.txt"
+#CAMSETT_OPT="--CamSett-file $(pwd)/CamSett.txt"
 
 # We found that when going from half to full resolution,
 # multiplying biggestPix (67) by 4 restored comparative results.
@@ -145,7 +145,7 @@ EOF
 PHASE_1b_LEVEL=0.5
 PHASE_1b_LEVEL_REDO=0.98
 
-OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
+CAMSETT_OPT="--CamSett-file $(pwd)/tempCamSett.txt"
 
 ############################################################################
 #                                                                          # 

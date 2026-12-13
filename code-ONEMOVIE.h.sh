@@ -59,12 +59,12 @@ echo FIRST LINE OF LOG > $LOG
 COMMAND_ARCHIVE_PATHNAME=${RESULTS_DIR}/${moviePrefix}.cmds.$logn
 cat /dev/null > ${COMMAND_ARCHIVE_PATHNAME}    #So we can just append anytime
 
-if [ -n "${OPT_CamSett}" ]
+if [ -n "${CAMSETT_OPT}" ]
 then
     echo "INFO: Our CamSett file contents:" >> $LOG
     echo >> $LOG
-    #Hack OPT_CamSett if non-null is "--CamSett-file <pathname>"
-    cat ${OPT_CamSett/* /""} >> $LOG
+    #Hack CAMSETT_OPT if non-null is "--CamSett-file <pathname>"
+    cat ${CAMSETT_OPT/* /""} >> $LOG
     echo >> $LOG
 fi
 
@@ -240,7 +240,7 @@ phase1b_cmd="$time_cmd_prefix ${SOFTWARE_DIR}/$phase1b "
 # level for Phase1b was 0.5 here, now this is set by our DEFAULTS and C-TAP scripts
 #                                                                --V---
 phase1b_cmd+=" ${RESULTS_DIR}/${RESULT_OF_1a_BASE} $ndiffs ${PHASE_1b_LEVEL} "
-phase1b_cmd+=" ${OPT_CamSett} "
+phase1b_cmd+=" ${CAMSETT_OPT} "
 if [ ${PHASE_1b_VERBOSE}xx == "yes"xx ]
 then
     phase1b_cmd+=" --verbose-file $phase1b_verbose_base "
@@ -320,7 +320,7 @@ then
 	# level for Phase1b redo was 0.98 here, now this is set by our DEFAULTS and C-TAP scripts
 	#                                                                           --V---
 	phase1b_redo_cmd+=" ${RESULTS_DIR}/${RESULT_OF_1a_BASE} $ndiffs ${PHASE_1b_LEVEL_REDO} "
-	phase1b_redo_cmd+=" ${OPT_CamSett} "
+	phase1b_redo_cmd+=" ${CAMSETT_OPT} "
 	if [ ${PHASE_1b_VERBOSE}xx == yesxx ]
 	then
 	    phase1b_redo_cmd+=" --verbose-file $phase1b_verbose_base "

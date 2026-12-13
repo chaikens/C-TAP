@@ -41,13 +41,16 @@ then
     echo "Extracting .bmp's"
     
     # BITMAPS_DIR is assurred at the beginning, not sep. for each movie
-    rm  -f $BITMAPS_DIR/*
+    rm  -rf $BITMAPS_DIR/*
     #aside from saving space, we must delete old bitmaps
     #because old files are not necessarilly written over
     # by the C++ programs.  -f makes succeed even if dir bitmaps doesn't exist.
     # Don't use -r since it's better not remake a dir because
     # we can then watch it from another
     # shell.  (In unix, a dir/file remade with the same name is different.)
+
+    #We added -r because (later added) Visualization software creates
+    #subdir $BITMAPS_DIR/VisPhase1
 	
     #ffmpeg -xerror -threads 0 -hide_banner -an -i ${movie_file}  thumb%06d.bmp  &> ${RESULTS_DIR}/ffmpeg.log 
 
@@ -193,7 +196,9 @@ echo
 
 # run Phase1a once on all the frames
 phase1a_cmd_args="$time_cmd_prefix ${SOFTWARE_DIR}/${PHASE_1a}"
+phase1a_cmd_args+=" --bitmaps-dir ${BITMAPS_DIR} "
 phase1a_cmd_args+=" ${CAMERA_INDEX_OPTION} "
+phase1a_cmd_args+=" ${CAMSETT_OPT} "
 phase1a_cmd_args+=" --write-mask-file ${RESULTS_DIR}/${IMAGE_MASK_BASE}"
 phase1a_cmd="${phase1a_cmd_args} 0 $nframes 0 >> ${RESULTS_DIR}/${RESULT_OF_1a_BASE} 2>>$LOG" 
   

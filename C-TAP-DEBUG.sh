@@ -28,7 +28,7 @@ USE_OLD_PHASE_1a_RESULT_N=
 ARCHITECTURE="pipeline"
 #"framefile" #vs pipeline
 
-
+#CAMSETT_OPT="--CamSett-file $(pwd)/CamSett.txt"
 
 
 
@@ -72,7 +72,7 @@ source code-MOVIES.h.sh         #
 echo YOUR-ANALYSIS-$JOBNAME     #
 #################################
 
-OPT_CamSett="--CamSett-file $(pwd)/CamSett.txt"
+
 
 
 

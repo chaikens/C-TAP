@@ -290,14 +290,14 @@ PHASE_1b_LEVEL=0.5
 PHASE_1b_LEVEL=0.5
 PHASE_1b_LEVEL_REDO=0.98
 
-#DOC: OPT_CamSett
+#DOC: CAMSETT_OPT
 #set in C-TAP-job.sh script to "" or "--CamSett-file <path to a CamSett file>"
-#If OPT_CamSett="" the C++ programs will read the (default) $SOFTWARE_DIR/CamSett.txt
+#If CAMSETT_OPT="" the C++ programs will read the (default) $SOFTWARE_DIR/CamSett.txt
 #
 # We conveniently embed CamSett file contents into the C-TAP-job.sh script
 # with a "here" document redirecting a cat command to a file (tempCamSett.txt)
-# and setting OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt" 
-OPT_CamSett=
+# and setting CAMSETT_OPT="--CamSett-file $(pwd)/tempCamSett.txt" 
+CAMSETT_OPT=
 
 
 #

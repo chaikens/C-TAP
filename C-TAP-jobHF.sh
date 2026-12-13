@@ -88,7 +88,7 @@ CROP_YF= 1920
 mainThreshold= 14
 EOF
 
-OPT_CamSett="--CamSett-file $(pwd)/tempCamSett.txt"
+CAMSETT_OPT="--CamSett-file $(pwd)/tempCamSett.txt"
 
 PHASE_1b_LEVEL=0.5
 PHASE_1b_LEVEL_REDO=0.98
