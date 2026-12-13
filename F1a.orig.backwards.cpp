@@ -1089,7 +1089,7 @@ int main( int argc, char** argv ) {
       mask = new BitA(width,height);
     }
     
-x    //pixel process loop:
+    //pixel process loop:
     //BOTH DIRECTIONS REVERSED
     for ( int i = (i_loop_lt)-1;  i >= (i_loop_from); --i ) {
       for ( int j = (j_loop_lt-1); j >= (j_loop_from); --j ) {
