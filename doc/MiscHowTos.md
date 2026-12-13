@@ -16,5 +16,21 @@ We've found the movie editor flowblade adds some duplicate frames when it render
 
 A more reliable method is to observe the range of frame numbers you want using flowblade, or ffplay if frame numbers have been drawn. Then do: 
 
-`sub-mov-fromframe-to.sh [dir/]movie_name.mp4 Nfrom Nto` which will create the shortened movie named `[dir/]SubNfrom-Ntomovie_name.mp4`
+`ctb-submovie-fromframe-to.sh [dir/]movie_name.mp4 Nfrom Nto` which will create the shortened movie named `[dir/]SubNfrom-Ntomovie_name.mp4`
+
+## Find and use our utilities
+
+An assortment of utilities are named `bin/ctb-*`.  A handy way to display a menu and select one is to
+put our `bin` in your shell' PATH:
+
+    cd bin
+    PATH=`pwd`:$PATH
+
+and then, to find a utility, type `ctb-<TAB>` and your shell's completion function will display them. If it's unclear how to use one like `ctb-audio-remove.sh`, view the script with
+
+    less `which ctb-audio-remove.sh`
+
+
+
+
 
