@@ -153,6 +153,13 @@ KILL_XTERMS_DONT_ASK="no"
 #DOC: XTERM_PARAM=
 XTERM_PARAM=" -fn 7x13bold "
 
+XTERM_LOG_OPTS=" -geometry 60x8-0+50 "
+XTERM_FFMPEG_OPTS="-bg "'#E0FFFF'"  -geometry 60x8-200+100 "
+XTERM_P1a_OPTS="-bg "'#E0E0FF'"  -geometry 60x8-400+150 "
+XTERM_P1b_OPTS="-bg "'#FFFFE0'"  -geometry 60x8-600+200 "
+
+
+
 #DOC: RUN_EXPLANATION will be printed in the .log file
 RUN_EXPLANATION=""
 

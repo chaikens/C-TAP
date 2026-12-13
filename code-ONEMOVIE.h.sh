@@ -100,7 +100,7 @@ fi
 
 if [[ ${POPUP_PROGRESS_XTERMS} = yes ]]
 then
-    xterm ${XTERM_PARAM} -geometry 150x80+1000+0 -sb -title 'C-TAP LOG' -e less +F -f $LOG &
+    xterm ${XTERM_PARAM} ${XTERM_LOG_OPTS} -sb -title 'C-TAP LOG' -e less +F -f $LOG &
     #option +F acts like user types F (continue after end of file)
     xterm_pids+=" $!" #for killing 'em
 else
@@ -140,7 +140,7 @@ then
 
     if [[ $POPUP_PROGRESS_XTERMS = yes ]]
     then
-	xterm -bg '#E0E0FF' ${XTERM_PARAM} -geometry 200x30+0+542 -title 'Phase 1a (.int file) output'  -e less +F ${RESULTS_DIR}/${RESULT_OF_1a_BASE} &
+	xterm ${XTERM_PARAM} ${XTERM_P1a_OPTS} -title 'Phase 1a (.int file) output'  -e less +F ${RESULTS_DIR}/${RESULT_OF_1a_BASE} &
 	xterm_pids+=" $!" #for killing 'em
     else
 	echo '(' To view progress, watch with say tail -f, or less, this file:
@@ -215,7 +215,7 @@ cat /dev/null > ${RESULTS_DIR}/${RESULT_OF_1b_BASE}
 
 if [[ $POPUP_PROGRESS_XTERMS = yes ]]
 then
-    xterm -bg '#FFFFE0' ${XTERM_PARAM} -geometry 80x80+0+0 -sb -title 'Phase1b .out' -e less -f +F ${RESULTS_DIR}/${RESULT_OF_1b_BASE} &
+    xterm ${XTERM_PARAM} ${XTERM_P1b_OPTS}  -title 'Phase1b .out' -e less -f +F ${RESULTS_DIR}/${RESULT_OF_1b_BASE} &
     xterm_pids+=" $!" #for killing 'em
 else
     echo '(' To view progress, watch with say tail -f, or less, this file:
