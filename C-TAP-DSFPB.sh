@@ -106,7 +106,7 @@ FracYes= 1.0
 CROP_XI= 0
 CROP_XF= 858
 CROP_YI= 0
-CROP_YF= 1919
+CROP_YF= 1920
 mainThreshold= 14
 EOF
 

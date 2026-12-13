@@ -323,30 +323,35 @@ pixCoord Uscale = 1; //user specification of clipping and exclusion zones
 // The Pixel coordinate system used for Phase1.out lines uses the
 // more conventional TOP to BOTTOM ordering for the vertical cooridinate.
 
-pixCoord CROP_YI, /*LEFT edge  Initial HORIZONTAL COORDINATE, its for the
+pixCoord CROP_YI, /*UtoP(CROP_YI) is the closed LEFT edge boundary.  
+		  //Initial HORIZONTAL COORDINATE, it's for the
 		  //vertical line that's the left edge inclusively
 		  //of the (i.e., closed) effective, non-cropped region.
-		  //CROP_YI == x is the eq. of the LEFT edge
+		  //UtoP(CROP_YI) == x is the eq. of the LEFT edge
 		  */
-  CROP_YF, /*RIGHT edge.   Final HORIZONTAL COORDINATE, its for the
-	   //vertical line that's the right edge inclusively
+  CROP_YF, /*Normally, it is even.
+           //UtoP(CROP_YF) is the open RIGHT edge boundary. 
+	   //This is the < upper bound for the horiz. loop.
+	   //(Scaled CROP_YF)-1 == x is the eq. of the (vertical) RIGHT edge
 	   //of the (closed) effective, non-cropped region.
-	   //CROP_YF == x is the eq. of the RIGHT edge
-	   */
-  CROP_XI, /*TOP edge  Initial VERTICAL COORDINATE, its for the
+           */
+
+  CROP_XI, /*UtoP(CROP_XI) is the closed TOP edge boundary.
+	 //Initial VERTICAL COORINATE, it's for the 
 	 //horiz  line that's the TOP edge inclusively
 	 //of the (closed) effective, non-cropped region.
-	 //CROP_XI == y is the eq. of the TOP edge
+	 //UtoP(CROP_XI) == y is the eq. of the TOP edge
 	 */
-  CROP_XF; /* BOTTOM edge.   Final HORIZONTAL COORDINATE, its for the
-	   //horiz. line that's the BOTTOM edge inclusively
+  CROP_XF; /*Normally, it is even.
+	   //UtoP(CROP_XF) is the open BOTTOM edge boundary.
+           //This is the < upper bound for the horiz. loop.
+	   //UtoP(CROP_XF)-1 == y is the eq. of the (horiz.) BOTTOM edge
 	   //of the (closed) effective, non-cropped region.
-	   //CROP_XF == x is the eq. of the BOTTOM edge
 	   */
 
-/* So ((horiz)x,(vert, top-to-bot)y) locates a pixel in the effective region
+/* So, in terms of USER COORDS ((horiz)x,(vert, top-to-bot)y) locates a pixel in the effective region
    IFF
-   CROP_YI <= x <= CROP_YF AND CROP_XI <= y < CROP_XF
+   CROP_YI <= x < CROP_YF AND CROP_XI <= y < CROP_XF
    (which is confusing to some of us)
 */
 
@@ -1043,14 +1048,16 @@ int main( int argc, char** argv ) {
   }
 
   //When all is said and one, we insist upon soundness of CROP parameters.
-  if( (!( 0 <= i_loop_from < i_loop_lt <= height )) ||
-      (!( 0 <= j_loop_from < j_loop_lt <= width )) ) {
-    error(1,0,"%s CROP_XYIFs (from CamSett and/or options) determines a processing region\n"
-	  "that is empty or exceeds the pixel image.\n"
-	  "Image(WxH)range=[0,%d)X(0,%d)\nCrop range=[%d,%d)X[%d,%d).", progname,
-	  height, width, j_loop_from, j_loop_lt, i_loop_from, i_loop_lt);
-  }
-  
+  if ((!((0 <= i_loop_from) && (i_loop_from < i_loop_lt) && (i_loop_lt <= height)))
+  ||
+   (!((0 <= j_loop_from) && (j_loop_from < j_loop_lt) && (j_loop_lt <= width ))))
+    {
+      error(1,0,"%s CROP_XYIFs (from CamSett and/or options) determines a processing region\n"
+	    "that is empty or exceeds the pixel image.\n"
+	    "Image(WxH)range=[0,%d)X(0,%d)\nCrop range=[%d,%d)X[%d,%d).", progname,
+	    height, width, j_loop_from, j_loop_lt, i_loop_from, i_loop_lt);
+    }
+
   //Loop over our input of frames after the first. 
   //We swap the double buffers before reading the next frame.
   //We can terminate the loop either by specifying a range of frame numbers (k<end),
