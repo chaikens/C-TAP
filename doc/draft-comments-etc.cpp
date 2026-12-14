@@ -329,3 +329,115 @@ static bool ezDroneCalib1( pixCoord ii, pixCoord jj ) {
   //DroneCalib1.mp4 (and DroneShort1.mp4) movies.
   //1920x1040 is in Ucoord for this series of movies.
 }
+
+////////////////////Phase 1 B//////////////////////////////////
+
+
+/** FLIRanalysisPhase1bCamXPipeOpt.cpp compiled to Phase1bPipeOut 
+
+Writes result to put in .out file to stdout.
+
+Information report we should save, and errors, are written to stderr.
+
+Literature ref: 
+Section 3.2.1 on image analysis for UAP research starting on page 11 of https://arxiv.org/pdf/2312.00558
+
+  FLIRanalysisPhase1bCamXPipeOpt.cpp, compiled to Phase1bPipeOpt
+
+  $ Phase1bPipeOpt [other options]                \
+                   input_filename(.int)           \
+                   max_number_of_lines_to_process \
+		   level			  
+
+  It's OK if the input has fewer lines than max_number_of_lines_to_process.
+
+  [--pipeline option reports an error and is ignored.  To pipe input,
+     use say PIPE.int for input_filename and a named pipe made by 
+     mknod PIPE.int p to pipe input data to.] 
+
+  Other options:
+  [--CamSett-file filename] 
+  makes it read parameters from a given CamSett.txt format file.
+  Otherwise, it reads CamSett.txt from the current working dir.
+
+  [--movie-scale M][--pixproc-scale P][--user-scale U]
+  See Phase1a These might be used here in the future, since they
+  apply to settings like CROP_** and may apply to further use of 
+  our output.
+
+  [--verbose] ignored for now, may be used again.
+
+  [--include-1a-lines] The 1a line corresponding to a reported frame pair
+  is included in the output, with # in front and the prob[i] at the end.
+  (For analysis of Phase1b, this restored originally commented out code.)
+
+  (We no longer rewrite Camsett.txt)  
+
+  Phase1bPipeOut writes to stdout a one line report for each "golden event"
+  Pixel coodinates (whose meaning of course depends on image resolution)
+  are (apparently) not used in the calculation, but they are passed into
+  reports.
+
+  It writes informative messages to stderr. (Should we retain those better?)
+   (still looking) There are no other external non-standard dependencies or
+    effects.
+
+Explanation of input, saved in (for now) moviename.int file:
+
+- MV.int text file result of analyzing pixel value differences at common coordinate.
+  
+  example::
+
+    1 34 1908 802 34 1908 802 34 1908 802 -30 1247 858 -30
+    1247 858 -30 1247 858 4 4 4 7 7 7 21
+
+    2 38 1800 872 38 1800 872 38 1800 872 -28 1682 790 -28 1682 790 -28
+    1682 790 8 8 8 4 4 4 24
+
+    3 31 43 522 31 43 522 31 43 522 -32 1005 370 -32 1005 370 -32 1005 370
+    6 6 6 4 4 4 18
+
+  shown grouped and explained::
+
++-----------------------------------------------------------------------------+
+| data[j] index below used to read in the .int file                           |
+| store[i][MaxNumFrames] store is the array of vectors storing .int in memory.|
++----------+---------------+--------------------------------------------------+
+| j        |example val(s) |     explanation                                  |
++----------+---------------+--------------------------------------------------+
+| 0        |     4         | difference frame number from Frame_i-Frame_(i-1) |
++----------+---------------+--------------------------------------------------+
+|1 2-3     | 34 721 676    | max pos differences                              |
+|4 5-6     | 34 721 676    | for each color in rgb order,                     |
+|7 8-9     | 34 721 676    |   (diff value) (x-coord) (y-coord) of one place  |
+|          |               |                where this difference occurs      |
+|----------+---------------+--------------------------------------------------+
+|10 11-12  | -34 1851 744  | min neg differences                              |
+|13 14-15  | -34 1851 744  |    ditto                                         |
+|16 17-18  | -34 1851 744  |                                                  |
++----------+---------------+--------------------------------------------------+
+|19 20-21  | 4 4 4         | numbers of times a pix diff is within the        |
+|22 23-24  | 5 5 5         | MainThr of a maximum difference                  |
+|          |               | first line positives, 2nd negatives (rgb order)  |
++----------+------------------------------------------------------------------+
+|   25     | 21            | number of (pixel,rgb diff)                       |
+|          |               | for which |diff|>=SubThr                         |
++----------+---------------+--------------------------------------------------+
+
+Explanation of output, going into moviename.out file, to
+be visualized by drawing a circle on a frame  (from Matt's conversation, March 15, 2026:
+
+The output lines correspond to a subsequence of frame-pairs (corresponding to lines in .int)
+selected by this program.  As noted below, the lines are grouped into clusters.
+
+  Each line corresponds to a one adjacent frame-pair event, as determined by the software.
+  
+  - cluster number  (may be repeated, clusters of events are numbered successively)
+  - number of first frame  (of one event)
+  - signed pixel intensity diff with max abs value
+  - x, y coords of the pixel with diffs max abs value
+  - naive bayisan classifier score range 0 to  1 corresponds to a 
+    prediction quality ranging from garbage to a real thing.
+
+*/
+
