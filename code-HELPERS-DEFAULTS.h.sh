@@ -320,6 +320,7 @@ function kill_our_xterms() {
     if [ ${xterm_ffmpeg_pid}x != "x" ]
     then
 	kill ${xterm_ffmpeg_pid}
+	xterm_ffmpeg_pid=
     fi
 }
 

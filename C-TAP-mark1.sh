@@ -129,7 +129,7 @@ ForFram= -2
 FramBefNew= 1
 FracYes= 1.0
 CROP_XI= 0
-CROP_XF= 956
+CROP_XF= 1170
 CROP_YI= 0
 CROP_YF= 3840
 mainThreshold= 1
@@ -168,9 +168,9 @@ CAMSETT_OPT="--CamSett-file $(pwd)/tempCamSett.txt"
 #                                                                          #
 ############################################################################
 
-MOVIE_SCALE=2   #the original or preprocessed movie		      
+MOVIE_SCALE=1   #the original or preprocessed movie		      
 PIXPROC_SCALE=1 #CTAP processing and baby movie		      
-USER_SCALE=2    #Position, size, crops in CamSett and exclusion zones
+USER_SCALE=1    #Position, size, crops in CamSett and exclusion zones
 
 #########################################################################
 #                                                                       #
@@ -226,7 +226,27 @@ SCALE_HALF_FILTER='scale=trunc(iw/4)*2:trunc(ih/4)*2'
 
 #We already removed audio and drew frame numbers.
 #FFMPEG_EXTRACT_FILTER=' -filter:v scale=trunc(iw/4)*2:trunc(ih/4)*2,setpts=N/(TB*FRAME_RATE)/5 '
-FFMPEG_EXTRACT_FILTER=' -filter:v scale=trunc(iw/4)*2:trunc(ih/4)*2,setpts=N/(TB*FRAME_RATE)/5 ' 
+
+POPUP_PROGRESS_XTERMS=no
+
+FILTER1=" "
+FILTER2=' -filter:v setpts=N/(TB*FRAME_RATE)/5 '
+FILTER3=' -filter:v scale=trunc(iw/4)*2:trunc(ih/4)*2 '
+FILTER4=' -filter:v scale=trunc(iw/4)*2:trunc(ih/4)*2,setpts=N/(TB*FRAME_RATE)/5 '
+
+#MUST CHANGE SCALES!
+
+MOVIE_SCALE=1   #the original or preprocessed movie		      
+PIXPROC_SCALE=1 #CTAP processing and baby movie		      
+USER_SCALE=1    #Position, size, crops in CamSett and exclusion zones
+#FFMPEG_EXTRACT_FILTER=$FILTER1
+#FFMPEG_EXTRACT_FILTER=$FILTER2
+
+MOVIE_SCALE=2   #the original or preprocessed movie		      
+PIXPROC_SCALE=1 #CTAP processing and baby movie		      
+USER_SCALE=2    #Position, size, crops in CamSett and exclusion zones
+#FFMPEG_EXTRACT_FILTER=$FILTER3
+FFMPEG_EXTRACT_FILTER=$FILTER4
 
 
 #

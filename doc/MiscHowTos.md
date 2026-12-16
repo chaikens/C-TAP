@@ -43,7 +43,23 @@ Here's a list of them:
 ## Watching progress
 
 If your put `POPUP_PROGRESS_XTERMS=yes` in your jobscript, and your system has the `xterm` application
-installed, `xterm` windows will pop up and dynamically display logs and output files.  You can resize, move or exit them as other windows on your desktop. Do `./killxterms` to get rid of them if necessary. 
+installed, `xterm` windows will pop up and dynamically display logs and output files.  
+
+You can resize, move or exit them as other windows on your desktop. Their default sizes are small---make them wider to get a better view.  
+
+Do `./killxterms` to get rid of them if necessary. 
+
+
+Usually, the popped up xterms have grabbed the keyboard focus. This is annoying
+if you're using your computer during CTAP processing.  You might try this
+remedy:
+
+    gsettings set org.gnome.desktop.wm.preferences focus-new-windows strict
+
+We don't build it in because it affects overall window manager behavior. 
+You could add this command to your jobscripts, or `code-HELPERS-DEFAULTS.sh`
+if you like.
+
 
 ## When the jobscript finishes, view the last movie of a job run; what is the `m` file for?
 

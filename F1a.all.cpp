@@ -949,6 +949,7 @@ int main( int argc, char** argv ) {
   if( UtoPmult != 1.0 )
     fprintf(stderr,"INFO: Compile Time and CamSett crop constants will be *%f before comparison with a pix coord.\n",
 	    UtoPmult);
+  fflush(stderr);
 
   //Might be set by get_our_options.
   //Must set UtoPmult first.
@@ -1024,7 +1025,9 @@ int main( int argc, char** argv ) {
   //it can be (fairly) easily parallelized with threads.
   
   int i_loop_from, i_loop_lt, j_loop_from, j_loop_lt;
-    
+  // i is 0 bottom to height-1 top under Microsoft's convention.
+  // j is 0 left to width-1 right.
+  
   if(no_crop) {
     i_loop_from = 0;
     i_loop_lt   = height;
@@ -1056,7 +1059,7 @@ int main( int argc, char** argv ) {
       error(1,0,"%s CROP_XYIFs (from CamSett and/or options) determines a processing region\n"
 	    "that is empty or exceeds the pixel image.\n"
 	    "Image(WxH)range=[0,%d)X(0,%d)\nCrop range=[%d,%d)X[%d,%d).", progname,
-	    height, width, j_loop_from, j_loop_lt, i_loop_from, i_loop_lt);
+	    width, height, j_loop_from, j_loop_lt, i_loop_from, i_loop_lt);
     }
 
   //Loop over our input of frames after the first. 

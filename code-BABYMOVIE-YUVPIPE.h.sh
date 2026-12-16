@@ -74,7 +74,7 @@ ${time_cmd_prefix} ${SOFTWARE_DIR}/BabyFilter --phase-1b-file ${phase1b_out} --o
 #echo BEFORE STARTING STAGE 3 OF YUVPIPE BABYMAKER, A TIMED CALL TO FFMPEG
 $STTY_G
 #Stage 3
-${time_cmd_prefix} ffmpeg -hide_banner -y -s $imgdim -r 60 -i $pipe_yuv_from_filter  ${RESULTS_DIR}/${generic_baby_movie_name} &>>${RESULTS_DIR}/ffmpeg.log
+${time_cmd_prefix} ffmpeg -hide_banner -y -s $imgdim -r 60 -i $pipe_yuv_from_filter  ${SET_VFR_OPTION} ${RESULTS_DIR}/${generic_baby_movie_name} &>>${RESULTS_DIR}/ffmpeg.log
 
 $STTY_G
 tset

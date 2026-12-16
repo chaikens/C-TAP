@@ -23,7 +23,7 @@ echo STEP: Do and check settings.       #
 
 ##### Explain your run into the log at top and for each movie###
 
-RUN_EXPLANATION="Marks videos, group 1."
+RUN_EXPLANATION="Marks videos, group 2."
 
 echo $RUN_EXPLANATION
 
@@ -226,6 +226,30 @@ SCALE_HALF_FILTER='scale=trunc(iw/4)*2:trunc(ih/4)*2'
 
 #We already removed audio and drew frame numbers.
 FFMPEG_EXTRACT_FILTER=' -filter:v scale=trunc(iw/4)*2:trunc(ih/4)*2,setpts=N/(TB*FRAME_RATE)/5 '
+
+POPUP_PROGRESS_XTERMS=yes
+
+FILTER1=" "
+FILTER2=' -filter:v setpts=N/(TB*FRAME_RATE)/5 '
+FILTER3=' -filter:v scale=trunc(iw/4)*2:trunc(ih/4)*2 '
+FILTER4=' -filter:v scale=trunc(iw/4)*2:trunc(ih/4)*2,setpts=N/(TB*FRAME_RATE)/5 '
+
+#MUST CHANGE SCALES!
+
+MOVIE_SCALE=1   #the original or preprocessed movie		      
+PIXPROC_SCALE=1 #CTAP processing and baby movie		      
+USER_SCALE=1    #Position, size, crops in CamSett and exclusion zones
+#FFMPEG_EXTRACT_FILTER=$FILTER1
+#FFMPEG_EXTRACT_FILTER=$FILTER2
+
+MOVIE_SCALE=2   #the original or preprocessed movie		      
+PIXPROC_SCALE=1 #CTAP processing and baby movie		      
+USER_SCALE=2    #Position, size, crops in CamSett and exclusion zones
+#FFMPEG_EXTRACT_FILTER=$FILTER3
+FFMPEG_EXTRACT_FILTER=$FILTER4
+
+
+
 
 #
 # When you do not use preprocessing, the above filter string should do frame number drawing
